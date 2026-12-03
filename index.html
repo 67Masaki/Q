@@ -2,268 +2,115 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Mini WorldBox DX</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文明を1500年放置したらどうなる？</title>
 <style>
-*{box-sizing:border-box;-webkit-user-select:none;user-select:none}
-html,body{margin:0;padding:0;width:100vw;height:100dvh;background:#111318;color:#eee;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden;touch-action:none}
-#top{background:#1e212b;padding:6px 8px;display:flex;flex-direction:column;gap:4px;border-bottom:1px solid #353b4d;flex-shrink:0}
-.row{display:flex;justify-content:space-between;align-items:center;gap:4px}
-.stats{display:flex;gap:4px;font-size:10px;flex-wrap:wrap}
-.stat{background:#111318;padding:2px 5px;border-radius:4px}
-#wrap{flex:1;width:100%;display:flex;justify-content:center;align-items:center;background:#0a0c10;position:relative;overflow:hidden}
-canvas{image-rendering:pixelated;background:#1a436e;display:block}
-#panel{position:absolute;top:6px;left:6px;right:6px;background:rgba(24,27,36,.96);border:1px solid #4a5168;border-radius:8px;padding:10px;font-size:11px;max-height:65%;overflow-y:auto;display:none;z-index:20;touch-action:pan-y}
-#panel.show{display:block}
-.k-item{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #2e3446}
-#toast{position:absolute;bottom:6px;left:6px;right:6px;background:rgba(15,17,22,.85);color:#ffd166;font-size:11px;padding:4px;border-radius:4px;text-align:center;pointer-events:none}
-#bot{background:#1e212b;border-top:1px solid #353b4d;padding:6px 8px 12px;display:flex;flex-direction:column;gap:6px;flex-shrink:0}
-.tabs{display:flex;gap:4px}
-.tab{flex:1;background:#282c3a;color:#aaa;border:none;padding:5px;border-radius:4px;font-size:11px}
-.tab.active{background:#3d4459;color:#fff;font-weight:bold}
-#bar{display:flex;gap:5px;overflow-x:auto;min-height:30px;touch-action:pan-x}
-#bar::-webkit-scrollbar{display:none}
-button.t-btn,button.c-btn{background:#2d3343;color:#fff;border:1px solid #454d66;padding:5px 8px;border-radius:6px;font-size:11px;white-space:nowrap;flex-shrink:0}
-button.t-btn.active{background:#e67e22;border-color:#f39c12;font-weight:bold}
+  body { background: #0d1015; color: #f0f0f0; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 12px; user-select: none; }
+  .frame { position: relative; width: 100%; max-width: 640px; aspect-ratio: 4/3; border: 3px solid #2b303a; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); overflow: hidden; }
+  canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+  .top-hud { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(24,28,36,0.88); border: 2px solid #8a94a6; border-radius: 4px; padding: 3px 14px; display: flex; align-items: center; gap: 12px; font-weight: bold; font-size: 14px; }
+  .subtitle { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.72); padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; color: #fff; text-align: center; width: 90%; }
+  .controls { width: 100%; max-width: 640px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; background: #1a1f29; padding: 8px 12px; border-radius: 6px; font-size: 12px; box-sizing: border-box; }
+  button { background: #3b5249; color: #fff; border: 1px solid #5c7c70; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; }
 </style>
 </head>
 <body>
-<div id="top">
-  <div class="row">
-    <strong style="color:#f39c12;font-size:12px">🌍 WorldBox DX</strong>
-    <div style="display:flex;gap:3px">
-      <button class="c-btn" id="b-info">📊 勢力</button>
-      <button class="c-btn" id="b-pause">⏸</button>
-      <button class="c-btn" id="b-spd">⏩1x</button>
-      <button class="c-btn" id="b-new">🔄新世界</button>
-    </div>
-  </div>
-  <div class="stats">
-    <div class="stat">📅<span id="yr">1</span>年</div>
-    <div class="stat" id="era-box">☀️希望の時代</div>
-    <div class="stat">👥<span id="pop">0</span></div>
-    <div class="stat">🏰<span id="kc">0</span>国</div>
-    <div class="stat">⛵<span id="bc">0</span>隻</div>
-  </div>
+<div class="frame">
+  <canvas id="world" width="320" height="240"></canvas>
+  <div class="top-hud"><span><span id="year">1</span>年目</span><span id="pauseBtn" onclick="togglePause()" style="cursor:pointer">❚❚</span></div>
+  <div class="subtitle" id="telop">1500年、文明を放置したらどうなると思いますか。</div>
 </div>
-<div id="wrap">
-  <canvas id="cv"></canvas>
-  <div id="toast">読み込み中...</div>
-  <div id="panel">
-    <div class="row" style="margin-bottom:6px"><strong>👑 世界の勢力図 & 王朝史</strong><button class="c-btn" id="b-cls">閉じる</button></div>
-    <div id="k-list" style="margin-bottom:8px"></div>
-    <div id="logs" style="color:#b0b8c8;line-height:1.4"></div>
-  </div>
-</div>
-<div id="bot">
-  <div class="row" style="font-size:10px">
-    <span>🖌サイズ:<strong id="b-val">2</strong></span>
-    <input type="range" id="b-sz" min="1" max="6" value="2" style="width:65%">
-  </div>
-  <div class="tabs">
-    <button class="tab active" data-cat="civ">👑種族・文明</button>
-    <button class="tab" data-cat="nat">⛰地形・自然</button>
-    <button class="tab" data-cat="dis">☄️災害・魔物</button>
-  </div>
-  <div id="bar"></div>
+<div class="controls">
+  <div>人口:<strong id="pop">0</strong> ｜ 集落:<strong id="villages">0</strong> ｜ 技術Lv:<strong id="tech">1</strong></div>
+  <div><button onclick="toggleSpeed()">倍速:<span id="spd">1x</span></button> <button onclick="resetSim()">最初から</button></div>
 </div>
 <script>
-window.onerror=function(m,u,l){document.getElementById('toast').textContent='Error(L'+l+'): '+m};
-const W=80,H=96;let TS=4;
-const COL=['#1a436e','#2966a3','#e2c778','#5ca342','#2f6322','#6e737b','#e2e8f0','#e53e3e','#2d3748','#a5f3fc'];
-const KCOL=['#ff4d4d','#4da6ff','#ffcc00','#b366ff','#ff8533','#00e6ac','#ff66b3','#a3ff1a','#ff9999','#66d9ff','#ffe066','#d9b3ff'];
-const RACES={human:{n:'人間',c:'#fff',hp:100,atk:12},elf:{n:'エルフ',c:'#86efac',hp:90,atk:14},orc:{n:'オーク',c:'#fca5a5',hp:140,atk:18},dwarf:{n:'ドワーフ',c:'#fde047',hp:130,atk:15}};
-const ERAS=[{n:'☀️希望の時代'},{n:'🔥灼熱の時代'},{n:'❄️氷河時代'},{n:'🌑混沌の時代'}];
-const TOOLS={
-  civ:[['human','🧑人間'],['elf','🧝エルフ'],['orc','👹オーク'],['dwarf','🧔ドワーフ'],['bless','✨祝福'],['war','⚔️強制戦争'],['rebel','🏴反乱誘発']],
-  nat:[['forest','🌲森'],['rain','🌧雨'],['water','🌊海'],['sand','🏖砂浜'],['grass','🌱草原'],['mountain','⛰山'],['snow','❄️雪']],
-  dis:[['fire','🔥炎'],['lava','🌋溶岩'],['meteor','☄️隕石'],['nuke','☢️核爆弾'],['zombie','🧟ゾンビ'],['dragon','🐉ドラゴン'],['plague','☣️疫病']]
-};
-const NH=['アスト','ヴァル','アルカ','エルド','ノヴァ','シルヴァ','イグニ','セレス','オベロ','レムリ','アヴァ','ヒュペ','クロノ','ソラリ','ルナリ','ドラゴ','フェニ','エリュ','タルタ','オリン','バビロ','カルタ','ビザン','メリデ','ゼファ','ガレリ','テオド','ユスティ','コンスタ','アレク'];
-const NT=['リア','ハラ','ディア','ラド','リス','ニア','ス','ティア','ロン','ア','リオン','ノス','クス','シオン','ロス','ポス','ニアス','ゴス','ンツ','アン'];
-const GOV=['王国','帝国','朝','神聖帝国','同盟','連合','政府','共和国','連邦'];
-const PN=[];for(let h of NH)for(let t of NT)PN.push(h+t);
-function genName(u){for(let i=0;i<100;i++){let n=PN[Math.random()*PN.length|0]+GOV[Math.random()*GOV.length|0];if(!u.has(n))return n}return'第'+(u.size+1)+'王朝'}
-let grid=[],fire=[],terr=[],units=[],blds=[],kings=[],boats=[],dragons=[],parts=[],logs=[];
-let tick=0,year=1,eraIdx=0,paused=false,spd=1,tool='human',bsz=2,touching=false;
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),wrap=document.getElementById('wrap');
-function resize(){
-  let ww=wrap.clientWidth||window.innerWidth;
-  let wh=wrap.clientHeight||(window.innerHeight-180);
-  TS=Math.max(2,Math.floor(Math.min((ww-8)/W,(wh-8)/H)));
-  cv.width=W*TS;cv.height=H*TS;
-}
-function setCat(cat){
-  const bar=document.getElementById('bar');
-  bar.innerHTML=TOOLS[cat].map(t=>`<button class="t-btn ${t[0]===tool?'active':''}" data-t="${t[0]}">${t[1]}</button>`).join('');
-  bar.querySelectorAll('.t-btn').forEach(b=>b.addEventListener('click',()=>{bar.querySelectorAll('.t-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');tool=b.dataset.t}));
-}
-document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');setCat(t.dataset.cat)}));
-function init(){
-  resize();grid=Array.from({length:H},()=>Array(W).fill(0));fire=Array.from({length:H},()=>Array(W).fill(0));terr=Array.from({length:H},()=>Array(W).fill(null));
-  units=[];blds=[];kings=[];boats=[];dragons=[];parts=[];logs=[];tick=0;year=1;eraIdx=0;
-  let m=Array.from({length:H},()=>Array(W).fill(0));
-  for(let o=0;o<4;o++){let f=1<<o,a=Math.pow(.5,o),gw=Math.ceil(W/(12/f))+2,gh=Math.ceil(H/(12/f))+2,rg=Array.from({length:gh},()=>Array.from({length:gw},()=>Math.random()));
-    for(let y=0;y<H;y++)for(let x=0;x<W;x++){let gx=x/W*(gw-2),gy=y/H*(gh-2),ix=gx|0,iy=gy|0,fx=gx-ix,fy=gy-iy;m[y][x]+=((rg[iy][ix]*(1-fx)+rg[iy][ix+1]*fx)*(1-fy)+(rg[iy+1][ix]*(1-fx)+rg[iy+1][ix+1]*fx)*fy)*a}}
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let d=Math.hypot((x-W/2)/(W/2),(y-H/2)/(H/2)),el=m[y][x]/1.75-d*.42+.26;grid[y][x]=el<.16?0:el<.26?1:el<.32?2:el<.56?(Math.random()<.35?4:3):el<.72?5:6}
-  log('🌍 新世界誕生！4種族を配置して歴史を紡ごう');
-}
-function log(m){let s=`[${year}年] ${m}`;document.getElementById('toast').textContent=s;logs.unshift(s);if(logs.length>30)logs.pop()}
-function addP(x,y,c,l){parts.push({x:x*TS+TS/2,y:y*TS+TS/2,vx:(Math.random()-.5)*2,vy:(Math.random()-.5)*2-.5,c,l})}
-function spawnUnit(x,y,race,kid=null){
-  let r=RACES[race];
-  units.push({x,y,race,kid,hp:r.hp,maxHp:r.hp,atk:r.atk,age:0,max:65+(Math.random()*30|0),inf:false,zom:false,bless:false});
-}
-function apply(tx,ty){
-  let r=bsz-1;
-  for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
-    if(dx*dx+dy*dy>r*r+.5)continue;let x=tx+dx,y=ty+dy;if(x<0||x>=W||y<0||y>=H)continue;let t=grid[y][x],wk=(t>=2&&t<=4)||t===8||t===9;
-    if(RACES[tool]&&wk&&Math.random()<.45)spawnUnit(x,y,tool,terr[y][x]);
-    else if(tool==='bless'){units.forEach(u=>{if(Math.abs(u.x-x)<=1&&Math.abs(u.y-y)<=1&&!u.bless){u.bless=true;u.maxHp*=1.5;u.hp=u.maxHp;u.atk*=1.5;addP(x,y,'#fef08a',12)}})}
-    else if(tool==='forest'&&(t===3||t===8))grid[y][x]=4;
-    else if(tool==='rain'){fire[y][x]=0;if(t===7)grid[y][x]=5;if(t===8)grid[y][x]=3;units.forEach(u=>{if(Math.abs(u.x-x)<=1&&Math.abs(u.y-y)<=1)u.inf=false});addP(x,y,'#63b3ed',8)}
-    else if(tool==='water'){grid[y][x]=1;terr[y][x]=null;fire[y][x]=0}else if(tool==='sand'){grid[y][x]=2;fire[y][x]=0}
-    else if(tool==='grass'){grid[y][x]=3;fire[y][x]=0}else if(tool==='mountain'){grid[y][x]=5;terr[y][x]=null;fire[y][x]=0}
-    else if(tool==='snow'){grid[y][x]=6;fire[y][x]=0}else if(tool==='fire'&&t>1)fire[y][x]=40;else if(tool==='lava'){grid[y][x]=7;terr[y][x]=null}
-    else if(tool==='plague'){units.forEach(u=>{if(u.x===x&&u.y===y&&!u.zom)u.inf=true});addP(x,y,'#9f7aea',12)}
-    else if(tool==='zombie'&&wk&&Math.random()<.4){units.push({x,y,race:'zombie',kid:null,hp:120,maxHp:120,atk:15,age:0,max:999,inf:false,zom:true,bless:false})}
+const canvas = document.getElementById('world'), ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
+let year = 1, tick = 0, speed = 1, paused = false, villages = [], people = [], farms = [], trees = [], terrain = [];
+const CLANS = [{ tunic: '#d9534f', roof: '#8c4a32' }, { tunic: '#428bca', roof: '#3b5978' }, { tunic: '#f0ad4e', roof: '#9c7838' }, { tunic: '#5cb85c', roof: '#466e46' }, { tunic: '#9b59b6', roof: '#614173' }];
+
+function initTerrain() {
+  terrain = [];
+  for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4) {
+    const clear = Math.hypot(x - W/2, y - H/2) < 58 + (Math.random() - 0.5) * 14, n = Math.random();
+    terrain.push({ x, y, col: clear ? (n > 0.7 ? '#756648' : (n > 0.35 ? '#5b6e3c' : '#4a5d31')) : (n > 0.75 ? '#354b2c' : (n > 0.3 ? '#283b22' : '#1f2e1a')) });
   }
-  if(tool==='meteor'||tool==='nuke'){
-    let isNuke=tool==='nuke',rad=bsz*2+(isNuke?5:2);log(isNuke?'☢️ 核爆弾が投下されました！':'☄️ 巨大隕石が落下！');
-    for(let dy=-rad;dy<=rad;dy++)for(let dx=-rad;dx<=rad;dx++){let x=tx+dx,y=ty+dy;if(x<0||x>=W||y<0||y>=H)continue;let d=Math.hypot(dx,dy);
-      if(d<=rad*.35){grid[y][x]=isNuke?8:7;terr[y][x]=null}else if(d<=rad*.8){grid[y][x]=8;fire[y][x]=60;terr[y][x]=null}else if(d<=rad)fire[y][x]=35}
-    units=units.filter(u=>Math.hypot(u.x-tx,u.y-ty)>rad*.85);blds=blds.filter(b=>Math.hypot(b.x-tx,b.y-ty)>rad*.85);
-    for(let i=0;i<30;i++)addP(tx,ty,isNuke?'#a3e635':'#f6ad55',25);touching=false;
-  }else if(tool==='dragon'){dragons.push({x:tx,y:ty,hp:600,vx:1,vy:1});log('🐉 伝説のドラゴンが降臨しました！');touching=false}
-  else if(tool==='war'){if(kings.length<2)log('⚔️ 2国以上必要です');else{for(let i=0;i<kings.length;i++)for(let j=i+1;j<kings.length;j++){kings[i].en.add(kings[j].id);kings[j].en.add(kings[i].id)}log('🔥 世界大戦が勃発！')}touching=false}
-  else if(tool==='rebel'){triggerRebel();touching=false}
 }
-function triggerRebel(){
-  let bigK=kings.find(k=>blds.filter(b=>b.kid===k.id).length>=3);
-  if(!bigK){log('🏴 反乱を起こすほど大きな国がありません');return}
-  let rebBld=blds.find(b=>b.kid===bigK.id&&!b.cap);if(!rebBld)return;
-  let id=Date.now()+Math.random(),name=genName(new Set(kings.map(k=>k.name))),col=KCOL.find(c=>!kings.some(k=>k.col===c))||'#fff';
-  let nk={id,name,col,race:bigK.race,cx:rebBld.x,cy:rebBld.y,wood:30,food:40,tech:bigK.tech,en:new Set([bigK.id])};
-  bigK.en.add(id);kings.push(nk);rebBld.kid=id;rebBld.cap=true;rebBld.hp=300;
-  units.forEach(u=>{if(u.kid===bigK.id&&Math.hypot(u.x-rebBld.x,u.y-rebBld.y)<8)u.kid=id});
-  claim(rebBld.x,rebBld.y,id,5,true);log(`🏴 ${bigK.name}から${name}が独立反乱！`);
+
+function resetSim() {
+  year = 1; tick = 0; paused = false; villages = []; people = []; farms = []; trees = []; initTerrain();
+  for (let i = 0; i < 400; i++) { const x = Math.random()*W, y = Math.random()*H; if (Math.hypot(x-W/2, y-H/2) > 48) trees.push({ x, y, t: Math.random()>0.3?0:1 }); }
+  const v0 = createVillage(W/2, H/2, CLANS[0]);
+  for (let i = 0; i < 8; i++) { const a = (Math.PI*2/8)*i; v0.houses.push({ x: v0.x+Math.cos(a)*24, y: v0.y+Math.sin(a)*18 }); }
+  for (let i = 0; i < 16; i++) spawnPerson(v0);
+  setTelop('1500年、文明を放置したらどうなると思いますか。');
 }
-function claim(cx,cy,kid,rad,force=false){for(let dy=-rad;dy<=rad;dy++)for(let dx=-rad;dx<=rad;dx++){if(dx*dx+dy*dy>rad*rad)continue;let x=cx+dx,y=cy+dy;if(x>=0&&x<W&&y>=0&&y<H&&grid[y][x]>=2&&grid[y][x]<=5&&(force||terr[y][x]===null))terr[y][x]=kid}}
-function update(){
-  tick++;
-  if(tick%60===0){
-    year++;units.forEach(u=>u.age++);
-    if(year%25===0){eraIdx=(eraIdx+1)%ERAS.length;document.getElementById('era-box').textContent=ERAS[eraIdx].n;log(`🌌 時代が「${ERAS[eraIdx].n}」へ移行しました`)}
-    if(Math.random()<.16&&kings.length>=2){
-      let k1=kings[Math.random()*kings.length|0],k2=kings[Math.random()*kings.length|0];
-      if(k1.id!==k2.id&&!k1.en.has(k2.id)&&(k1.race!==k2.race||eraIdx===3||Math.random()<.5)){k1.en.add(k2.id);k2.en.add(k1.id);log(`⚔️ ${k1.name}と${k2.name}が開戦！`)}
-      else if(k1.id!==k2.id&&k1.en.has(k2.id)&&Math.random()<.25){k1.en.delete(k2.id);k2.en.delete(k1.id);log(`🕊️ ${k1.name}と${k2.name}が和平`)}
-    }
-    if((eraIdx===3||Math.random()<.04)&&kings.length<KCOL.length)triggerRebel();
-  }
-  for(let i=0;i<60;i++){
-    let x=Math.random()*W|0,y=Math.random()*H|0,t=grid[y][x];
-    if(eraIdx===2&&t===1&&Math.random()<.08)grid[y][x]=9;
-    else if(eraIdx!==2&&t===9&&Math.random()<.1)grid[y][x]=1;
-    if(eraIdx===1&&t===4&&Math.random()<.003)fire[y][x]=35;
-    if(t===3&&Math.random()<.05){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){let nx=x+dx,ny=y+dy;if(nx>=0&&nx<W&&ny>=0&&ny<H&&grid[ny][nx]===4){grid[y][x]=4;break}}}
-    else if(t===8&&Math.random()<.1)grid[y][x]=3;else if(t===7&&Math.random()<.02)grid[y][x]=5;
-  }
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(fire[y][x]>0){fire[y][x]--;if(Math.random()<.08)addP(x,y,'#ff5500',8);if(fire[y][x]===0&&grid[y][x]===4)grid[y][x]=8;if(Math.random()<.04){let nx=x+(Math.random()*3|0)-1,ny=y+(Math.random()*3|0)-1;if(nx>=0&&nx<W&&ny>=0&&ny<H&&grid[ny][nx]===4&&fire[ny][nx]===0)fire[ny][nx]=35}}
-  for(let i=dragons.length-1;i>=0;i--){
-    let d=dragons[i];if(Math.random()<.1){d.vx=(Math.random()-.5)*2.5;d.vy=(Math.random()-.5)*2.5}
-    d.x=Math.max(2,Math.min(W-3,d.x+d.vx));d.y=Math.max(2,Math.min(H-3,d.y+d.vy));
-    let gx=d.x|0,gy=d.y|0;if(Math.random()<.15&&grid[gy][gx]>1){fire[gy][gx]=45;addP(gx,gy,'#ff4500',12)}
-    units.forEach(u=>{if(!u.zom&&Math.abs(u.x-gx)<=2&&Math.abs(u.y-gy)<=2){u.hp-=8;d.hp-=2}});
-    if(d.hp<=0){log('🎉 勇者たちがドラゴンを討伐しました！');dragons.splice(i,1)}
-  }
-  for(let i=boats.length-1;i>=0;i--){
-    let b=boats[i],k=kings.find(x=>x.id===b.kid);if(!k){boats.splice(i,1);continue}
-    b.x+=b.vx;b.y+=b.vy;let gx=b.x|0,gy=b.y|0;
-    if(gx<1||gx>=W-1||gy<1||gy>=H-1){b.vx*=-1;b.vy*=-1;continue}
-    if(grid[gy][gx]>=2&&grid[gy][gx]<=4){
-      for(let n=0;n<b.pass;n++)spawnUnit(gx,gy,k.race,k.id);
-      if(terr[gy][gx]===null){blds.push({x:gx,y:gy,kid:k.id,cap:false,hp:100});claim(gx,gy,k.id,3);log(`⛵ ${k.name}が新大陸に入植！`)}
-      boats.splice(i,1);
-    }
-  }
-  for(let i=units.length-1;i>=0;i--){
-    let u=units[i];if(grid[u.y][u.x]===7||grid[u.y][u.x]===0){units.splice(i,1);continue}if(fire[u.y][u.x]>0)u.hp-=5;
-    if(u.inf){u.hp-=.4;units.forEach(o=>{if(!o.inf&&!o.zom&&Math.abs(o.x-u.x)<=1&&Math.abs(o.y-u.y)<=1&&Math.random()<.05)o.inf=true})}
-    if(u.age>=u.max||u.hp<=0){units.splice(i,1);continue}
-    if(u.zom){
-      for(let o of units)if(!o.zom&&Math.abs(o.x-u.x)<=1&&Math.abs(o.y-u.y)<=1){o.hp-=15;addP(o.x,o.y,'#4ade80',6);if(o.hp<=0){o.zom=true;o.race='zombie';o.kid=null;o.hp=100;log('🧟 ゾンビ感染が拡大中！')}break}
-      let dx=(Math.random()*3|0)-1,dy=(Math.random()*3|0)-1,nx=u.x+dx,ny=u.y+dy;
-      if(nx>=0&&nx<W&&ny>=0&&ny<H&&grid[ny][nx]>=2&&grid[ny][nx]<=5){u.x=nx;u.y=ny}continue;
-    }
-    if(u.kid===null){
-      if(terr[u.y][u.x]!==null){let tk=kings.find(x=>x.id===terr[u.y][u.x]);if(tk&&tk.race===u.race)u.kid=tk.id}
-      else if(grid[u.y][u.x]===3&&kings.length<KCOL.length&&kings.every(k=>Math.hypot(k.cx-u.x,k.cy-u.y)>14)){
-        let id=Date.now()+Math.random(),name=genName(new Set(kings.map(k=>k.name))),col=KCOL.find(c=>!kings.some(k=>k.col===c))||'#fff';
-        kings.push({id,name,col,race:u.race,cx:u.x,cy:u.y,wood:25,food:35,tech:1,en:new Set()});
-        u.kid=id;blds.push({x:u.x,y:u.y,kid:id,cap:true,hp:300});claim(u.x,u.y,id,5);log(`👑 ${RACES[u.race].n}の「${name}」が建国！`);
+function setTelop(t) { document.getElementById('telop').innerText = t; }
+function createVillage(x, y, clan) {
+  const v = { id: Math.random(), x, y, clan, food: 45, tech: 1, houses: [{ x: x-16, y: y-10 }, { x: x+16, y: y-8 }] };
+  villages.push(v); trees = trees.filter(t => Math.hypot(t.x-x, t.y-y) > 32); return v;
+}
+function spawnPerson(v) { people.push({ x: v.x+(Math.random()-0.5)*20, y: v.y+(Math.random()-0.5)*16, tx: v.x, ty: v.y, v, age: 0, w: Math.random()*10 }); }
+
+function update() {
+  if (paused) return; tick++;
+  if (tick % 25 === 0) {
+    year++;
+    villages.forEach(v => {
+      const vf = farms.filter(f => f.v === v), vp = people.filter(p => p.v === v);
+      v.food += vf.length * (2.2 + v.tech * 0.4) - vp.length * 0.45;
+      if (Math.random() < 0.04) v.tech++;
+      if (v.food > 25 && vp.length < v.houses.length * 3 && Math.random() < 0.65) { v.food -= 12; spawnPerson(v); }
+      if (vp.length >= v.houses.length * 2 && v.food > 30 && v.houses.length < 18) {
+        v.food -= 20; const a = Math.random()*Math.PI*2, d = 16+Math.random()*24, hx = Math.max(20, Math.min(W-20, v.x+Math.cos(a)*d)), hy = Math.max(20, Math.min(H-20, v.y+Math.sin(a)*d));
+        v.houses.push({ x: hx, y: hy }); trees = trees.filter(t => Math.hypot(t.x-hx, t.y-hy) > 12);
       }
-    }
-    let k=kings.find(x=>x.id===u.kid);if(!k&&u.kid!==null)u.kid=null;let fought=false;
-    if(k){
-      for(let o of units)if((o.zom||(o.kid&&k.en.has(o.kid)))&&Math.abs(o.x-u.x)<=1&&Math.abs(o.y-u.y)<=1){o.hp-=u.atk;addP(o.x,o.y,'#f00',6);fought=true;break}
-      if(!fought)for(let b of blds)if(k.en.has(b.kid)&&Math.abs(b.x-u.x)<=1&&Math.abs(b.y-u.y)<=1){
-        b.hp-=u.atk;addP(b.x,b.y,'#fa0',6);if(b.hp<=0){b.kid=k.id;b.hp=120;claim(b.x,b.y,k.id,4);log(`⚔️ ${k.name}が敵拠点を制圧！`)}fought=true;break;
+      if (vp.length > vf.length * 2 && farms.length < 160) {
+        const a = Math.random()*Math.PI*2, d = 22+Math.random()*26, fx = v.x+Math.cos(a)*d, fy = v.y+Math.sin(a)*d;
+        if (fx > 14 && fx < W-14 && fy > 18 && fy < H-14) { farms.push({ x: fx, y: fy, v, g: 0 }); trees = trees.filter(t => Math.hypot(t.x-fx, t.y-fy) > 10); }
       }
-    }
-    if(fought)continue;
-    let dx=(Math.random()*3|0)-1,dy=(Math.random()*3|0)-1;
-    if(k&&k.en.size>0&&Math.random()<.4){let ek=kings.find(x=>x.id===Array.from(k.en)[0]);if(ek){dx=Math.sign(ek.cx-u.x);dy=Math.sign(ek.cy-u.y)}}
-    let nx=u.x+dx,ny=u.y+dy;
-    if(nx>=0&&nx<W&&ny>=0&&ny<H&&((grid[ny][nx]>=2&&grid[ny][nx]<=5)||grid[ny][nx]>=8)){u.x=nx;u.y=ny}
-    if(k){
-      if(grid[u.y][u.x]===4&&Math.random()<.15){if(k.race!=='elf')grid[u.y][u.x]=3;k.wood+=2}
-      if(grid[u.y][u.x]===3&&Math.random()<.12)k.food++;
-      if(k.race==='dwarf'&&grid[u.y][u.x]===5&&Math.random()<.15)k.wood+=3;
-      if(terr[u.y][u.x]===null&&Math.random()<.06)terr[u.y][u.x]=k.id;
-      if(k.wood>=15&&terr[u.y][u.x]===k.id&&grid[u.y][u.x]===3&&blds.every(b=>Math.hypot(b.x-u.x,b.y-u.y)>2.5)&&Math.random()<.1){
-        k.wood-=15;blds.push({x:u.x,y:u.y,kid:k.id,cap:false,hp:120});claim(u.x,u.y,k.id,3);
-        if(blds.filter(b=>b.kid===k.id).length%3===0&&k.tech<5){k.tech++;log(`🔬 ${k.name}が文明Lv.${k.tech}に到達！`)}
+      if (vp.length > 26 && villages.length < 6 && Math.random() < 0.12) {
+        const nx = Math.max(40, Math.min(W-40, v.x+(Math.random()-0.5)*180)), ny = Math.max(40, Math.min(H-40, v.y+(Math.random()-0.5)*140)), nv = createVillage(nx, ny, CLANS[villages.length%CLANS.length]);
+        let m = 0; people.forEach(p => { if (p.v === v && m < 7) { p.v = nv; m++; } });
+        setTelop(`${year}年目：人口増により一部の住民が独立し、新集落を形成。`);
       }
-      if(k.tech>=2&&grid[u.y][u.x]===2&&boats.filter(b=>b.kid===k.id).length<2&&Math.random()<.005){
-        for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){let wx=u.x+ox,wy=u.y+oy;if(wx>=0&&wx<W&&wy>=0&&wy<H&&grid[wy][wx]===1){boats.push({x:wx,y:wy,vx:ox*.4,vy:oy*.4,kid:k.id,pass:3});break}}
-      }
-      let kp=units.filter(x=>x.kid===k.id).length,kh=blds.filter(b=>b.kid===k.id).length;
-      if(k.food>=15&&kp<kh*5+5&&units.length<450&&Math.random()<.025){k.food-=10;spawnUnit(u.x,u.y,k.race,k.id)}
+    });
+    farms.forEach(f => { if (f.g < 3) f.g += 0.25; });
+  }
+  for (let i = people.length - 1; i >= 0; i--) {
+    const p = people[i]; p.age += 0.025;
+    if (p.age > 65 || (p.v.food < -10 && Math.random() < 0.04)) { people.splice(i, 1); continue; }
+    if (Math.random() < 0.03) { const a = Math.random()*Math.PI*2, r = Math.random()<0.7 ? (6+Math.random()*18) : (20+Math.random()*35); p.tx = p.v.x+Math.cos(a)*r; p.ty = p.v.y+Math.sin(a)*r; }
+    const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy);
+    if (d > 1) { p.x += (dx/d)*0.35; p.y += (dy/d)*0.35; }
+    for (let j = 0; j < people.length; j++) {
+      const o = people[j];
+      if (p.v !== o.v && Math.hypot(p.x-o.x, p.y-o.y) < 4 && Math.random() < 0.03) { o.v = p.v; setTelop(`${year}年目：部族間の接触により、住民の吸収・統合が発生。`); }
     }
   }
-  for(let i=kings.length-1;i>=0;i--){let k=kings[i];if(!units.some(u=>u.kid===k.id)&&!blds.some(b=>b.kid===k.id)){log(`💀 ${k.name}は滅亡…`);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(terr[y][x]===k.id)terr[y][x]=null;kings.splice(i,1)}}
-}
-function render(){
-  ctx.clearRect(0,0,cv.width,cv.height);
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    ctx.fillStyle=COL[grid[y][x]];ctx.fillRect(x*TS,y*TS,TS,TS);
-    if(terr[y][x]!==null){let k=kings.find(v=>v.id===terr[y][x]);if(k){ctx.fillStyle=k.col+'44';ctx.fillRect(x*TS,y*TS,TS,TS)}}
-    if(fire[y][x]>0){ctx.fillStyle=Math.random()<.5?'#ff4500':'#ffd700';ctx.fillRect(x*TS,y*TS,TS,TS)}
-  }
-  for(let b of blds){let k=kings.find(v=>v.id===b.kid);ctx.fillStyle=k?k.col:'#888';if(b.cap){ctx.fillRect(b.x*TS-1,b.y*TS-1,TS+2,TS+2);ctx.strokeStyle='#fff';ctx.strokeRect(b.x*TS-1,b.y*TS-1,TS+2,TS+2)}else ctx.fillRect(b.x*TS,b.y*TS,TS,TS)}
-  for(let u of units){let k=kings.find(v=>v.id===u.kid);ctx.fillStyle=u.zom?'#22c55e':u.inf?'#c084fc':(k?k.col:RACES[u.race].c);ctx.fillRect(u.x*TS,u.y*TS,Math.max(2,TS-1),Math.max(2,TS-1));if(u.bless){ctx.strokeStyle='#fef08a';ctx.strokeRect(u.x*TS-1,u.y*TS-1,TS+1,TS+1)}}
-  for(let b of boats){let k=kings.find(v=>v.id===b.kid);ctx.fillStyle='#fff';ctx.fillRect(b.x*TS-1,b.y*TS-1,TS+2,TS+2);ctx.fillStyle=k?k.col:'#000';ctx.fillRect(b.x*TS,b.y*TS,TS,TS)}
-  for(let d of dragons){ctx.fillStyle='#ef4444';ctx.fillRect(d.x*TS-3,d.y*TS-3,TS+6,TS+6);ctx.strokeStyle='#facc15';ctx.strokeRect(d.x*TS-3,d.y*TS-3,TS+6,TS+6)}
-  for(let i=parts.length-1;i>=0;i--){let p=parts[i];p.x+=p.vx;p.y+=p.vy;p.l--;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,2,2);if(p.l<=0)parts.splice(i,1)}
-  if(tick%15===0){
-    document.getElementById('yr').textContent=year;document.getElementById('pop').textContent=units.length;document.getElementById('kc').textContent=kings.length;document.getElementById('bc').textContent=boats.length;
-    document.getElementById('k-list').innerHTML=kings.length?kings.map(k=>`<div class="k-item"><div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${k.col};margin-right:4px"></span>${k.name}(${RACES[k.race].n})</div><div>Lv.${k.tech} ${k.en.size?'⚔️':'🕊️'}${units.filter(u=>u.kid===k.id).length}人</div></div>`).join(''):'<div style="color:#888">国家なし</div>';
-    document.getElementById('logs').innerHTML=logs.map(l=>`<div>${l}</div>`).join('');
+  for (let i = villages.length - 1; i >= 0; i--) {
+    if (!people.some(p => p.v === villages[i])) { setTelop(`${year}年目：食料難と人口減少により、1つの集落が滅亡した。`); farms = farms.filter(f => f.v !== villages[i]); villages.splice(i, 1); }
   }
 }
-function loop(){if(!paused)for(let s=0;s<spd;s++)update();render();requestAnimationFrame(loop)}
-function pos(e){let r=cv.getBoundingClientRect(),t=e.touches[0];return{x:(t.clientX-r.left)/TS|0,y:(t.clientY-r.top)/TS|0}}
-cv.addEventListener('touchstart',e=>{e.preventDefault();touching=true;let p=pos(e);apply(p.x,p.y)},{passive:false});
-cv.addEventListener('touchmove',e=>{e.preventDefault();if(touching){let p=pos(e);apply(p.x,p.y)}},{passive:false});
-cv.addEventListener('touchend',()=>touching=false);
-document.getElementById('b-sz').addEventListener('input',e=>{bsz=+e.target.value;document.getElementById('b-val').textContent=bsz});
-document.getElementById('b-pause').addEventListener('click',e=>{paused=!paused;e.target.textContent=paused?'▶️':'⏸'});
-document.getElementById('b-spd').addEventListener('click',e=>{spd=spd===1?3:spd===3?6:1;e.target.textContent=`⏩${spd}x`});
-document.getElementById('b-new').addEventListener('click',init);
-const pnl=document.getElementById('panel');document.getElementById('b-info').addEventListener('click',()=>pnl.classList.toggle('show'));document.getElementById('b-cls').addEventListener('click',()=>pnl.classList.remove('show'));
-setCat('civ');setTimeout(()=>{init();loop()},100);
+
+function drawTree(x, y, t) { const ix = Math.floor(x), iy = Math.floor(y); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(ix-4, iy+2, 9, 3); ctx.fillStyle = '#3d2817'; ctx.fillRect(ix-1, iy-1, 3, 4); ctx.fillStyle = t===0?'#182b18':'#1e331c'; ctx.fillRect(ix-5, iy-7, 11, 7); ctx.fillStyle = t===0?'#244022':'#2d4c28'; ctx.fillRect(ix-4, iy-10, 9, 6); ctx.fillStyle = t===0?'#32572e':'#3c6634'; ctx.fillRect(ix-2, iy-12, 5, 4); }
+function drawHouse(x, y, rc) { const ix = Math.floor(x), iy = Math.floor(y); ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(ix-6, iy+3, 13, 3); ctx.fillStyle = '#a68966'; ctx.fillRect(ix-5, iy-2, 10, 6); ctx.fillStyle = '#7d6448'; ctx.fillRect(ix+2, iy-2, 3, 6); ctx.fillStyle = '#3b2616'; ctx.fillRect(ix-2, iy+1, 2, 3); ctx.fillStyle = '#ffcc55'; ctx.fillRect(ix+1, iy, 1, 1); ctx.fillStyle = rc; ctx.fillRect(ix-6, iy-5, 12, 3); ctx.fillStyle = '#5c3424'; ctx.fillRect(ix-5, iy-7, 10, 2); ctx.fillStyle = '#b57b56'; ctx.fillRect(ix-4, iy-6, 8, 1); }
+function drawFarm(f) { const ix = Math.floor(f.x), iy = Math.floor(f.y); ctx.fillStyle = '#594127'; ctx.fillRect(ix-5, iy-4, 10, 8); ctx.fillStyle = '#3d2b18'; ctx.fillRect(ix-5, iy-2, 10, 1); ctx.fillRect(ix-5, iy+1, 10, 1); if (f.g >= 1) { ctx.fillStyle = f.g>=2.5?'#d9a738':'#5e8c31'; for (let dx=-4; dx<=3; dx+=2) { ctx.fillRect(ix+dx, iy-3, 1, 2); ctx.fillRect(ix+dx, iy, 1, 2); } } }
+function drawPerson(p) { const ix = Math.floor(p.x), iy = Math.floor(p.y), b = Math.sin(tick*0.25+p.w)>0?1:0; ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(ix-1, iy+2, 3, 1); ctx.fillStyle = p.v.clan.tunic; ctx.fillRect(ix-1, iy-1-b, 3, 3); ctx.fillStyle = '#f2c6a0'; ctx.fillRect(ix-1, iy-3-b, 3, 2); ctx.fillStyle = '#3b281c'; ctx.fillRect(ix-1, iy-4-b, 3, 1); }
+function drawFire(x, y) { const ix = Math.floor(x), iy = Math.floor(y), g = ctx.createRadialGradient(ix, iy, 2, ix, iy, 36+Math.sin(tick*0.3)*2); g.addColorStop(0,'rgba(255,200,90,0.55)'); g.addColorStop(0.5,'rgba(255,130,40,0.18)'); g.addColorStop(1,'rgba(255,100,20,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ix, iy, 40, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = '#4a2e16'; ctx.fillRect(ix-2, iy+1, 5, 2); ctx.fillStyle = (tick%8<4)?'#ff5500':'#ff9900'; ctx.fillRect(ix-1, iy-2, 3, 3); ctx.fillStyle = '#ffee66'; ctx.fillRect(ix, iy-1, 1, 2); }
+
+function draw() {
+  terrain.forEach(t => { ctx.fillStyle = t.col; ctx.fillRect(t.x, t.y, 4, 4); }); farms.forEach(drawFarm);
+  const rl = []; trees.forEach(t => rl.push({ y: t.y, fn: () => drawTree(t.x, t.y, t.t) }));
+  villages.forEach(v => { rl.push({ y: v.y, fn: () => drawFire(v.x, v.y) }); v.houses.forEach(h => rl.push({ y: h.y, fn: () => drawHouse(h.x, h.y, v.clan.roof) })); });
+  people.forEach(p => rl.push({ y: p.y, fn: () => drawPerson(p) })); rl.sort((a, b) => a.y - b.y); rl.forEach(i => i.fn());
+  const vig = ctx.createRadialGradient(W/2, H/2, 80, W/2, H/2, 210); vig.addColorStop(0,'rgba(0,0,0,0)'); vig.addColorStop(1,'rgba(8,12,18,0.58)'); ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
+  document.getElementById('year').innerText = year; document.getElementById('pop').innerText = people.length; document.getElementById('villages').innerText = villages.length; document.getElementById('tech').innerText = villages.reduce((m, v) => Math.max(m, v.tech), 1);
+}
+function loop() { for (let i = 0; i < speed; i++) update(); draw(); requestAnimationFrame(loop); }
+function toggleSpeed() { speed = speed === 1 ? 4 : (speed === 4 ? 15 : 1); document.getElementById('spd').innerText = speed + 'x'; }
+function togglePause() { paused = !paused; document.getElementById('pauseBtn').innerText = paused ? '▶' : '❚❚'; }
+resetSim(); loop();
 </script>
 </body>
 </html>
