@@ -111,7 +111,7 @@
   <div class="stats">
     <div class="stat-box">📅 <span id="year-display">1</span>年</div>
     <div class="stat-box">👥 <span id="pop-display">0</span>人</div>
-    <div class="stat-box">🏰 <span id="kingdom-count">0</span>王朝</div>
+    <div class="stat-box">🏰 <span id="kingdom-count">0</span>国</div>
     <div class="stat-box">🌲 <span id="forest-display">0</span>%</div>
   </div>
 </div>
@@ -124,7 +124,7 @@
       <strong style="color:#a3b8cc;">👑 世界の勢力図 & 王朝史</strong>
       <button id="btn-close-info" style="padding:2px 8px; font-size:11px;">閉じる</button>
     </div>
-    <div id="kingdom-list" style="margin-bottom:10px;">王朝はまだありません</div>
+    <div id="kingdom-list" style="margin-bottom:10px;">国家はまだありません</div>
     <div style="color:#a3b8cc; font-weight:bold; margin-bottom:4px;">📜 最近の出来事</div>
     <div id="log-box" style="color:#b0b8c8; line-height:1.4;"></div>
   </div>
@@ -179,38 +179,41 @@ const KINGDOM_COLORS = [
   '#ff9999', '#66d9ff', '#ffe066', '#d9b3ff'
 ];
 
-// === 25種類 × 25種類 = 625通りの架空王朝名ジェネレーター ===
-const DYNASTY_PREFIXES = [
-  'アストリア', 'ヴァルハラ', 'アルカディア', 'エルドラド', 'ノヴァリス',
-  'シルヴァニア', 'イグニス', 'セレスティア', 'オベロン', 'レムリア',
-  'アヴァロン', 'ヒュペリオン', 'クロノス', 'ソラリス', 'ルナリア',
-  'ドラゴニア', 'フェニクス', 'エリュシオン', 'タルタロス', 'オリンポス',
-  'バビロニア', 'カルタゴ', 'ビザンツ', 'メリディアン', 'ゼファー'
+// === 固有名 600個（30音節 × 20音節 = 600通りの架空固有名） ===
+const NAME_HEADS = [
+  'アスト', 'ヴァル', 'アルカ', 'エルド', 'ノヴァ', 'シルヴァ', 'イグニ', 'セレス', 'オベロ', 'レムリ',
+  'アヴァ', 'ヒュペ', 'クロノ', 'ソラリ', 'ルナリ', 'ドラゴ', 'フェニ', 'エリュ', 'タルタ', 'オリン',
+  'バビロ', 'カルタ', 'ビザン', 'メリデ', 'ゼファ', 'ガレリ', 'テオド', 'ユスティ', 'コンスタ', 'アレク'
 ];
 
-const DYNASTY_SUFFIXES = [
-  '王朝', '帝国', '神聖帝国', '王国', '大公国',
-  '皇朝', '覇王朝', '連邦', '共和国', '公国',
-  '首長国', '聖王国', '騎士団領', '辺境伯領', '都市同盟',
-  '黄金朝', '白銀朝', '紅蓮朝', '蒼穹朝', '黎明朝',
-  '黄昏朝', '永久朝', '神権国', '統治領', '合衆国'
+const NAME_TAILS = [
+  'リア', 'ハラ', 'ディア', 'ラド', 'リス', 'ニア', 'ス', 'ティア', 'ロン', 'ア',
+  'リオン', 'ノス', 'クス', 'シオン', 'ロス', 'ポス', 'ニアス', 'ゴス', 'ンツ', 'アン'
 ];
 
-// 625個のリストを生成してシャッフル
-const ALL_DYNASTY_NAMES = [];
-for (const p of DYNASTY_PREFIXES) {
-  for (const s of DYNASTY_SUFFIXES) {
-    ALL_DYNASTY_NAMES.push(p + s);
+const PROPER_NAMES_600 = [];
+for (const h of NAME_HEADS) {
+  for (const t of NAME_TAILS) {
+    PROPER_NAMES_600.push(h + t);
   }
 }
 
+// === ご指定の9つの政体・王朝名 ===
+const GOVERNMENT_TYPES_9 = [
+  '王国', '帝国', '朝', '神聖帝国', '同盟', '連合', '政府', '共和国', '連邦'
+];
+
 function getUniqueDynastyName(usedNamesSet) {
-  // 未使用の名前からランダムに抽出
-  const available = ALL_DYNASTY_NAMES.filter(n => !usedNamesSet.has(n));
-  if (available.length > 0) {
-    return available[Math.floor(Math.random() * available.length)];
+  // 600個の固有名 × 9個の政体 = 5,400通りから重複なしで生成
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const proper = PROPER_NAMES_600[Math.floor(Math.random() * PROPER_NAMES_600.length)];
+    const gov = GOVERNMENT_TYPES_9[Math.floor(Math.random() * GOVERNMENT_TYPES_9.length)];
+    const fullName = proper + gov;
+    if (!usedNamesSet.has(fullName)) {
+      return fullName;
+    }
   }
-  return `第${usedNamesSet.size + 1}王朝`;
+  return `新興第${usedNamesSet.size + 1}王国`;
 }
 
 let grid = [], fireGrid = [], territoryGrid = [];
@@ -271,12 +274,3 @@ function initWorld() {
       else if (el < 0.25) grid[y][x] = TERRAIN.WATER;
       else if (el < 0.31) grid[y][x] = TERRAIN.SAND;
       else if (el < 0.55) grid[y][x] = Math.random() < 0.35 ? TERRAIN.FOREST : TERRAIN.GRASS;
-      else if (el < 0.72) grid[y][x] = TERRAIN.MOUNTAIN;
-      else grid[y][x] = TERRAIN.SNOW;
-    }
-  }
-  addLog('🌍 新世界が誕生！指でなぞって人間を配置しよう');
-}
-
-function addLog(msg) {
-  const text = `[${year}年] ${msg}`;
