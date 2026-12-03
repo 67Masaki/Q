@@ -4,165 +4,250 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Galimulator DX - 技術ツリー明文化版</title>
+<title>Mini Stellaris 4X</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none}
-html,body{margin:0;padding:0;width:100vw;height:100dvh;background:#05070d;color:#e2e8f0;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden;touch-action:none}
-#top{background:#0f1422;padding:6px 8px;display:flex;flex-direction:column;gap:4px;border-bottom:1px solid #1e293b}
+html,body{margin:0;padding:0;width:100vw;height:100dvh;background:#04060b;color:#e2e8f0;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden;touch-action:none}
+#top{background:#0b101d;padding:5px 8px;display:flex;flex-direction:column;gap:4px;border-bottom:1px solid #1e293b}
 .row{display:flex;justify-content:space-between;align-items:center;gap:4px}
 .stats{display:flex;gap:4px;font-size:10px;flex-wrap:wrap}
-.stat{background:#05070d;padding:2px 5px;border-radius:4px;border:1px solid #1e293b}
-#wrap{flex:1;position:relative;overflow:hidden;background:radial-gradient(circle,#0d1526 0%,#03050a 100%)}
+.stat{background:#04060b;padding:2px 5px;border-radius:4px;border:1px solid #1e293b}
+#wrap{flex:1;position:relative;overflow:hidden;background:radial-gradient(circle,#0c162c 0%,#020408 100%)}
 canvas{display:block;width:100%;height:100%}
-#panel{position:absolute;top:6px;left:6px;right:6px;background:rgba(15,20,34,.96);border:1px solid #334155;border-radius:8px;padding:10px;font-size:11px;max-height:65%;overflow-y:auto;display:none;z-index:20;touch-action:pan-y}
+#panel{position:absolute;top:6px;left:6px;right:6px;background:rgba(11,16,29,.97);border:1px solid #334155;border-radius:8px;padding:10px;font-size:11px;max-height:68%;overflow-y:auto;display:none;z-index:20;touch-action:pan-y}
 #panel.show{display:block}
-.e-item{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #1e293b}
-#card{position:absolute;bottom:34px;left:6px;right:6px;background:rgba(15,23,42,.95);border:1px solid #38bdf8;border-radius:6px;padding:6px 8px;font-size:11px;display:none;pointer-events:none;line-height:1.45}
-#toast{position:absolute;bottom:6px;left:6px;right:6px;background:rgba(5,7,13,.88);color:#38bdf8;font-size:11px;padding:4px 8px;border-radius:4px;text-align:center;pointer-events:none;border:1px solid #1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#bot{background:#0f1422;border-top:1px solid #1e293b;padding:6px 8px 12px}
-#bar{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x}
+.e-item{display:flex;flex-direction:column;padding:5px 0;border-bottom:1px solid #1e293b;gap:2px}
+#card{position:absolute;bottom:34px;left:6px;right:6px;background:rgba(11,16,29,.95);border:1px solid #38bdf8;border-radius:6px;padding:6px 8px;font-size:10.5px;display:none;pointer-events:none;line-height:1.4}
+#toast{position:absolute;bottom:6px;left:6px;right:6px;background:rgba(4,6,11,.9);color:#38bdf8;font-size:10.5px;padding:4px 8px;border-radius:4px;text-align:center;pointer-events:none;border:1px solid #1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bot{background:#0b101d;border-top:1px solid #1e293b;padding:5px 6px 10px;display:flex;flex-direction:column;gap:5px}
+.tabs{display:flex;gap:4px}
+.tab{flex:1;background:#161e31;color:#94a3b8;border:none;padding:4px;border-radius:4px;font-size:10.5px}
+.tab.active{background:#1e293b;color:#38bdf8;font-weight:bold;border:1px solid #0284c7}
+#bar{display:flex;gap:5px;overflow-x:auto;touch-action:pan-x}
 #bar::-webkit-scrollbar{display:none}
-button{background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:5px 8px;border-radius:6px;font-size:11px;white-space:nowrap;flex-shrink:0}
-button.active{background:#0284c7;border-color:#38bdf8;font-weight:bold}
+button.t-btn,button.c-btn{background:#161e31;color:#f8fafc;border:1px solid #334155;padding:5px 8px;border-radius:6px;font-size:10.5px;white-space:nowrap;flex-shrink:0}
+button.t-btn.active{background:#0284c7;border-color:#38bdf8;font-weight:bold}
 </style>
 </head>
 <body>
 <div id="top">
   <div class="row">
-    <strong style="color:#38bdf8;font-size:12px">🌌 Galimulator DX</strong>
+    <strong style="color:#38bdf8;font-size:12px">🌌 Stellaris 4X</strong>
     <div style="display:flex;gap:3px">
-      <button id="b-info">📊 勢力図</button><button id="b-pause">⏸</button><button id="b-spd">⏩1x</button><button id="b-new">🔄新銀河</button>
+      <button class="c-btn" id="b-info">📊 銀河議会</button>
+      <button class="c-btn" id="b-pause">⏸</button>
+      <button class="c-btn" id="b-spd">⏩1x</button>
+      <button class="c-btn" id="b-new">🔄新銀河</button>
     </div>
   </div>
   <div class="stats">
-    <div class="stat">📅<span id="yr">1</span>年</div>
-    <div class="stat">🪐総惑星:<span id="tpl">0</span></div>
+    <div class="stat">📅<span id="yr">2200</span>年</div>
     <div class="stat">👥<span id="gpop">0人</span></div>
     <div class="stat">👑<span id="ec">0</span>国</div>
-    <div class="stat">🚀<span id="fc">0</span></div>
+    <div class="stat">🚀<span id="fc">0</span>艦隊</div>
+    <div class="stat" id="crisis-st" style="color:#4ade80">🕊️銀河平穏</div>
   </div>
 </div>
 <div id="wrap">
   <canvas id="cv"></canvas>
   <div id="card"></div>
-  <div id="toast">星系をタップすると現在の保有技術が見られます！</div>
+  <div id="toast">星系をタップして観測・開発・外交・艦隊派遣を行おう！</div>
   <div id="panel">
-    <div class="row" style="margin-bottom:6px"><strong>👑 銀河勢力図 & 宇宙史</strong><button id="b-cls">閉じる</button></div>
+    <div class="row" style="margin-bottom:6px"><strong>🏛️ 銀河コミュニティ（帝国ランキング・外交・年表）</strong><button class="c-btn" id="b-cls">閉じる</button></div>
     <div id="e-list" style="margin-bottom:8px"></div>
+    <div style="color:#94a3b8;font-weight:bold;margin-bottom:4px">📜 銀河史ログ</div>
     <div id="logs" style="color:#cbd5e1;line-height:1.4"></div>
   </div>
 </div>
 <div id="bot">
-  <div id="bar">
-    <button class="t-btn active" data-t="inspect">🔍 星系観測</button>
-    <button class="t-btn" data-t="human">🧑 人間召喚(+10人)</button>
-    <button class="t-btn" data-t="tech">🔬 技術革新</button>
-    <button class="t-btn" data-t="terra">🪐 惑星改造</button>
-    <button class="t-btn" data-t="fleet">🚀 増援艦隊</button>
-    <button class="t-btn" data-t="rebel">🏴 内乱誘発</button>
-    <button class="t-btn" data-t="war">⚔️ 銀河大戦</button>
-    <button class="t-btn" data-t="nova">💥 超新星爆発</button>
+  <div class="tabs">
+    <button class="tab active" data-cat="obs">🔭観測・開拓</button>
+    <button class="tab" data-cat="dev">🏗️内政・科学</button>
+    <button class="tab" data-cat="war">⚔️軍事・外交</button>
   </div>
+  <div id="bar"></div>
 </div>
 <script>
 const ECOL=['#f43f5e','#3b82f6','#eab308','#a855f7','#f97316','#10b981','#ec4899','#84cc16','#06b6d4','#f59e0b','#8b5cf6','#14b8a6'];
+const ETHICS=[
+  {n:'⚔️狂信的軍国主義',atk:1.35,eco:0.9,war:0.35},
+  {n:'🕊️平和・繁栄主義',atk:0.85,eco:1.35,war:0.04},
+  {n:'🔬物質・科学主義',atk:1.05,eco:1.25,war:0.15},
+  {n:'✨精神・超能力主義',atk:1.2,eco:1.1,war:0.18},
+  {n:'🛡️排他・純血主義',atk:1.25,eco:1.0,war:0.28},
+  {n:'🤝受容・連邦主義',atk:0.95,eco:1.3,war:0.06}
+];
 const TN=['','Lv.1 原始時代','Lv.2 工業化時代','Lv.3 原子力時代','Lv.4 恒星間時代','Lv.5 超越文明'];
-const TD=['','火の利用・石器・農耕の開始 (宇宙航行:不可)','蒸気機関・鉄道網・電気通信 (宇宙航行:不可)','核分裂炉・電子計算機・軌道衛星 (宇宙航行:不可)','亜空間ワープ航法・反物質炉・軌道防衛網 (🚀宇宙航行:可)','ダイソン球・次元跳躍・惑星環境完全制御 (✨最高文明)'];
-const TC=[0,5000,500000,50000000,2000000000,20000000000];
-const CLIM=[{n:'🌍地球型',m:1.5,g:1.4},{n:'🌊海洋型',m:1.3,g:1.2},{n:'🌲森林型',m:1.2,g:1.1},{n:'🏜️乾燥型',m:.8,g:.8},{n:'❄️氷結型',m:.6,g:.6},{n:'🌋灼熱型',m:.5,g:.5},{n:'☠️死の星',m:.3,g:.3}];
+const TD=[
+  '',
+  '火の利用・石器・農耕 (航行不可)',
+  '蒸気機関・鉄道網・電気通信 (航行不可)',
+  '核分裂炉・電子計算機・軌道衛星 (航行不可)',
+  '亜空間ワープ・反物質炉・駆逐艦建造 (🚀航行可)',
+  'ダイソン球・次元跳躍・戦艦＆巨像建造 (✨最高文明)'
+];
+const SHIPS=['','原始船','探査船','初期軌道艇','コルベット＆駆逐艦艦隊','戦艦＆タイタン機動艦隊'];
+const TC=[0,5000,500000,50000000,2500000000,30000000000];
+const CLIM=[
+  {n:'🌍ガイア惑星',m:1.8,g:1.6},{n:'🌍大陸型',m:1.4,g:1.3},{n:'🌊海洋型',m:1.3,g:1.2},
+  {n:'🌲森林型',m:1.2,g:1.1},{n:'🏜️砂漠型',m:0.8,g:0.8},{n:'❄️極寒型',m:0.6,g:0.6},
+  {n:'🌋溶岩型',m:0.4,g:0.4},{n:'☠️死の星',m:0.2,g:0.2}
+];
+const TOOLS={
+  obs:[['inspect','🔍星系詳細'],['human','🧑人間召喚(+10人)'],['terra','🪐ガイア改造']],
+  dev:[['tech','🔬技術ブレイクスルー'],['dist','🏗️都市地区拡張'],['res','💎資源ブースト(+500)']],
+  war:[['fleet','🚀機動艦隊出撃'],['ally','🤝連邦同盟締結'],['rebel','🏴セクター独立'],['war','⚔️銀河大戦'],['crisis','👾次元危機襲来'],['nova','💥巨像(惑星破壊)']]
+};
 const NH=['アスト','ヴァル','アルカ','エルド','ノヴァ','シルヴァ','イグニ','セレス','オベロ','レムリ','アヴァ','ヒュペ','クロノ','ソラリ','ルナリ','ドラゴ','フェニ','エリュ','タルタ','オリン','バビロ','カルタ','ビザン','メリデ','ゼファ','ガレリ','テオド','ユスティ','コンスタ','アレク'];
 const NT=['リア','ハラ','ディア','ラド','リス','ニア','ス','ティア','ロン','ア','リオン','ノス','クス','シオン','ロス','ポス','ニアス','ゴス','ンツ','アン'];
 const GOV=['王国','帝国','朝','神聖帝国','同盟','連合','政府','共和国','連邦'];
 const PN=[];for(let h of NH)for(let t of NT)PN.push(h+t);
-function genName(u){for(let i=0;i<100;i++){let n=PN[Math.random()*PN.length|0]+GOV[Math.random()*GOV.length|0];if(!u.has(n))return n}return'第'+(u.size+1)+'王朝'}
+function genName(u){for(let i=0;i<100;i++){let n=PN[Math.random()*PN.length|0]+GOV[Math.random()*GOV.length|0];if(!u.has(n))return n}return'第'+(u.size+1)+'星間帝国'}
 function fmt(p){p=Math.floor(p);return p>=1e8?(p/1e8).toFixed(1)+'億人':p>=1e4?(p/1e4).toFixed(1)+'万人':p+'人'}
-let stars=[],links=[],emps=[],fleets=[],parts=[],logs=[],tick=0,year=1,paused=false,spd=1,tool='inspect',sel=null;
+let stars=[],links=[],emps=[],fleets=[],parts=[],logs=[],tick=0,year=2200,paused=false,spd=1,tool='inspect',sel=null,crisisActive=false;
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),wrap=document.getElementById('wrap');
-function resize(){cv.width=wrap.clientWidth||innerWidth;cv.height=wrap.clientHeight||(innerHeight-120)}
+function resize(){cv.width=wrap.clientWidth||innerWidth;cv.height=wrap.clientHeight||(innerHeight-155)}
+function setCat(c){
+  const b=document.getElementById('bar');
+  b.innerHTML=TOOLS[c].map(t=>`<button class="t-btn ${t[0]===tool?'active':''}" data-t="${t[0]}">${t[1]}</button>`).join('');
+  b.querySelectorAll('.t-btn').forEach(x=>x.addEventListener('click',()=>{b.querySelectorAll('.t-btn').forEach(y=>y.classList.remove('active'));x.classList.add('active');tool=x.dataset.t}));
+}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');setCat(t.dataset.cat)}));
 function init(){
-  resize();stars=[];links=[];emps=[];fleets=[];parts=[];logs=[];tick=0;year=1;sel=null;document.getElementById('card').style.display='none';
+  resize();stars=[];links=[];emps=[];fleets=[];parts=[];logs=[];tick=0;year=2200;sel=null;crisisActive=false;
+  document.getElementById('card').style.display='none';
+  document.getElementById('crisis-st').textContent='🕊️銀河平穏';
+  document.getElementById('crisis-st').style.color='#4ade80';
   const W=cv.width,H=cv.height,cx=W/2,cy=H/2,mr=Math.min(W,H)*.46;
   for(let i=0;i<115;i++){
     let a=(i/115)*Math.PI*5+(i%3*Math.PI*2/3)+(Math.random()-.5)*.45,d=Math.pow(Math.random(),.65)*mr;
     let x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*1.15;
-    if(stars.every(s=>Math.hypot(s.x-x,s.y-y)>16))stars.push({id:stars.length,x,y,own:null,pl:2+(Math.random()*15|0),cl:CLIM[Math.random()*CLIM.length|0],pop:0,def:50,md:100,res:10,adj:[]});
+    if(stars.every(s=>Math.hypot(s.x-x,s.y-y)>16)){
+      stars.push({id:stars.length,x,y,own:null,pl:2+(Math.random()*15|0),cl:CLIM[1+(Math.random()*(CLIM.length-1)|0)],pop:0,dist:1,def:60,md:100,dev:0,adj:[]});
+    }
   }
   for(let i=0;i<stars.length;i++){
     let sr=stars.filter(s=>s.id!==i).sort((a,b)=>Math.hypot(a.x-stars[i].x,a.y-stars[i].y)-Math.hypot(b.x-stars[i].x,b.y-stars[i].y));
     for(let k=0;k<3;k++){let t=sr[k];if(t&&Math.hypot(t.x-stars[i].x,t.y-stars[i].y)<mr*.35&&!stars[i].adj.includes(t.id)){stars[i].adj.push(t.id);t.adj.push(i);links.push([i,t.id])}}
   }
-  document.getElementById('tpl').textContent=stars.reduce((a,b)=>a+b.pl,0);
   let hab=stars.filter(s=>s.cl.m>=.8);
   for(let i=0;i<5;i++){let p=hab.filter(s=>s.own===null);if(p.length)mkEmp(p[Math.random()*p.length|0],10)}
-  log('🌌 銀河に'+stars.length+'星系が誕生！Lv.4「亜空間ワープ航法」で宇宙航行が解禁されます');
+  log('🌌 Stellaris 4X開始！各星系で10人の原始集落が文明の歩みを始めました');
 }
-function log(m){let s=`[${year}年] ${m}`;document.getElementById('toast').textContent=s;logs.unshift(s);if(logs.length>25)logs.pop()}
+function log(m){let s=`[${year}年] ${m}`;document.getElementById('toast').textContent=s;logs.unshift(s);if(logs.length>30)logs.pop()}
 function addP(x,y,c,l){parts.push({x,y,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,c,l})}
-function mkEmp(s,pop=10){
+function mkEmp(s,pop=10,isCrisis=false){
   if(!s||s.own!==null||emps.length>=ECOL.length)return;
-  let id=Date.now()+Math.random(),name=genName(new Set(emps.map(e=>e.name))),col=ECOL.find(c=>!emps.some(e=>e.col===c))||'#fff';
-  emps.push({id,name,col,cap:s.id,tech:1,en:new Set()});s.own=id;s.pop=pop;s.def=80;s.md=100;
-  log(`👑 「${name}」が星系#${s.id}で10人の集落から建国（技術:火の利用・石器）`);
+  let id=Date.now()+Math.random();
+  let name=isCrisis?'👾次元侵略者アンビデン':genName(new Set(emps.map(e=>e.name)));
+  let col=isCrisis?'#ff0055':(ECOL.find(c=>!emps.some(e=>e.col===c))||'#fff');
+  let eth=isCrisis?{n:'☠️銀河絶滅プロトコル',atk:1.8,eco:1.5,war:1.0}:ETHICS[Math.random()*ETHICS.length|0];
+  let tech=isCrisis?5:1;
+  emps.push({id,name,col,cap:s.id,tech,eth,en:new Set(),al:new Set(),eng:100,min:100,crisis:isCrisis});
+  s.own=id;s.pop=isCrisis?500000000:pop;s.dist=isCrisis?10:1;s.def=isCrisis?500:80;s.md=isCrisis?500:100;
+  if(isCrisis){
+    emps.forEach(o=>{if(o.id!==id){o.en.add(id);emps.find(x=>x.id===id).en.add(o.id)}});
+    log(`🚨 【銀河危機】銀河外縁の星系#${s.id}に「${name}」が出現！`);
+  }else{
+    log(`👑 「${name}」[${eth.n}]が星系#${s.id}で10人から建国！`);
+  }
 }
 function mkFleet(f,t,e,p){fleets.push({x:f.x,y:f.y,tx:t.x,ty:t.y,tid:t.id,own:e.id,col:e.col,pow:p,prg:0})}
 function rebel(e){
+  if(e.crisis)return false;
   let ms=stars.filter(s=>s.own===e.id&&s.id!==e.cap);if(ms.length<3)return false;
   let rs=ms[Math.random()*ms.length|0],id=Date.now()+Math.random(),name=genName(new Set(emps.map(x=>x.name))),col=ECOL.find(c=>!emps.some(x=>x.col===c))||'#fff';
-  emps.push({id,name,col,cap:rs.id,tech:e.tech,en:new Set([e.id])});e.en.add(id);rs.own=id;rs.def=100;
+  let eth=ETHICS[Math.random()*ETHICS.length|0];
+  emps.push({id,name,col,cap:rs.id,tech:e.tech,eth,en:new Set([e.id]),al:new Set(),eng:150,min:150,crisis:false});
+  e.en.add(id);e.al.delete(id);rs.own=id;rs.def=100;
   rs.adj.forEach(n=>{let ns=stars[n];if(ns&&ns.own===e.id&&Math.random()<.6)ns.own=id});
-  log(`🏴 ${e.name}から「${name}」が独立反乱！`);return true;
+  log(`🏴 ${e.name}で政治危機発生！「${name}」が独立戦争を宣言！`);return true;
 }
-function getCap(s,e){return Math.max(100,Math.round((e?TC[e.tech]:5000)*(s.pl/6)*s.cl.m))}
+function getCap(s,e){
+  let tb=e?TC[e.tech]:5000;
+  return Math.max(100,Math.round(tb*(s.pl/6)*s.cl.m*(1+s.dist*0.25)));
+}
 function updCard(){
   const c=document.getElementById('card');if(!sel){c.style.display='none';return}
   let e=emps.find(x=>x.id===sel.own),cap=getCap(sel,e);
   c.style.display='block';
-  let techHtml=e?`<br>🔬技術:<strong>${TN[e.tech]}</strong><br><span style="color:#fde047;font-size:10px">└ ${TD[e.tech]}</span>`:'';
-  c.innerHTML=`⭐<strong>星系#${sel.id}</strong> [${e?`<span style="color:${e.col};font-weight:bold">${e.name}</span>`:'<span style="color:#94a3b8">未開拓星系</span>'}]<br>🪐惑星:<strong>${sel.pl}個</strong> | 気候:<strong>${sel.cl.n}</strong> | 👥人口:<strong>${fmt(sel.pop)} / ${fmt(cap)}</strong>${techHtml}`;
+  if(!e){
+    c.innerHTML=`⭐<strong>星系#${sel.id}</strong> [<span style="color:#94a3b8">未調査・未開拓星系</span>]<br>🪐惑星:<strong>${sel.pl}個</strong> | 気候:<strong>${sel.cl.n}</strong> | 🛡️防衛:${sel.def|0}`;
+    return;
+  }
+  c.innerHTML=`⭐<strong>星系#${sel.id}</strong> [<span style="color:${e.col};font-weight:bold">${e.name}</span>] <span style="color:#94a3b8">${e.eth.n}</span><br>🪐惑星:<strong>${sel.pl}個</strong>(${sel.cl.n}) | 🏗️地区Lv.<strong>${sel.dist}</strong> | 👥人口:<strong>${fmt(sel.pop)}/${fmt(cap)}</strong><br>⚡${e.eng|0} 💎${e.min|0} | 🔬<strong>${TN[e.tech]}</strong> <span style="color:#fde047">[${TD[e.tech]}]</span>`;
 }
 function update(){
   tick++;
   if(tick%45===0){
     year++;
-    if(Math.random()<.08&&emps.length<10){let f=stars.filter(s=>s.own===null&&s.cl.m>=.8);if(f.length)mkEmp(f[Math.random()*f.length|0],10)}
+    if(Math.random()<.07&&emps.length<9){let f=stars.filter(s=>s.own===null&&s.cl.m>=.8);if(f.length)mkEmp(f[Math.random()*f.length|0],10)}
+    if(year===2320&&!crisisActive){
+      crisisActive=true;
+      document.getElementById('crisis-st').textContent='🚨次元危機発生中';
+      document.getElementById('crisis-st').style.color='#f43f5e';
+      let edge=stars.filter(s=>s.own===null)[0]||stars[0];
+      edge.own=null;mkEmp(edge,10,true);
+    }
     if(Math.random()<.18&&emps.length>=2){
       let e1=emps[Math.random()*emps.length|0],e2=emps[Math.random()*emps.length|0];
-      if(e1.id!==e2.id&&!e1.en.has(e2.id)&&e1.tech>=4&&e2.tech>=4){e1.en.add(e2.id);e2.en.add(e1.id);log(`⚔️ 恒星間国家 ${e1.name}と${e2.name}が開戦！`)}
-      else if(e1.id!==e2.id&&e1.en.has(e2.id)&&Math.random()<.3){e1.en.delete(e2.id);e2.en.delete(e1.id);log(`🕊️ ${e1.name}と${e2.name}が停戦`)}
+      if(e1.id!==e2.id&&!e1.crisis&&!e2.crisis&&e1.tech>=4&&e2.tech>=4){
+        if(!e1.en.has(e2.id)&&!e1.al.has(e2.id)){
+          if(Math.random()<e1.eth.war){e1.en.add(e2.id);e2.en.add(e1.id);log(`⚔️ ${e1.name}が${e2.name}へ宣戦布告！`)}
+          else if(Math.random()<0.15){e1.al.add(e2.id);e2.al.add(e1.id);log(`🤝 ${e1.name}と${e2.name}が銀河連邦（同盟）を結成！`)}
+        }else if(e1.en.has(e2.id)&&Math.random()<.28){
+          e1.en.delete(e2.id);e2.en.delete(e1.id);log(`🕊️ ${e1.name}と${e2.name}が休戦協定を締結`);
+        }
+      }
     }
-    if(Math.random()<.05&&emps.length<ECOL.length){let b=emps.filter(e=>stars.filter(s=>s.own===e.id).length>=6);if(b.length)rebel(b[Math.random()*b.length|0])}
+    if(Math.random()<.04&&emps.length<ECOL.length){let b=emps.filter(e=>!e.crisis&&stars.filter(s=>s.own===e.id).length>=6);if(b.length)rebel(b[Math.random()*b.length|0])}
   }
   for(let s of stars){
     if(s.own===null){if(s.pop>0)s.pop=Math.max(0,s.pop*.99);continue}
     let e=emps.find(x=>x.id===s.own);if(!e){s.own=null;continue}
     let cap=getCap(s,e);
     if(s.pop<cap)s.pop=Math.min(cap,s.pop*(1+.018*s.cl.g*(1+(e.tech-1)*.25))+.6);
-    s.md=Math.round(50+Math.log10(Math.max(10,s.pop))*20+e.tech*20);if(s.def<s.md)s.def+=.25;
-    s.res+=(.2+Math.log10(Math.max(10,s.pop))*.12)*e.tech;
-    if(s.res>=35&&s.pop>=50&&Math.random()<.05){
+    if(s.dev>0)s.dev=Math.max(0,s.dev-.15);
+    s.md=Math.round(50+Math.log10(Math.max(10,s.pop))*20+e.tech*25+s.dist*15);
+    if(s.def<s.md)s.def+=.3;
+    let inc=(0.25+Math.log10(Math.max(10,s.pop))*0.15+s.dist*0.2)*e.eth.eco*e.tech;
+    e.eng+=inc;e.min+=inc;
+    if(e.min>=120&&s.dist<10&&Math.random()<.03){e.min-=100;s.dist++}
+    if(e.eng>=80&&s.pop>=50&&Math.random()<.05){
       if(e.tech<4){
         if(s.pop>=cap*.35&&Math.random()<.35){
-          s.res-=35;e.tech++;
+          e.eng-=80;e.tech++;
           log(`🔬 ${e.name}が「${TN[e.tech]}」へ進化！[${TD[e.tech]}]`);
         }
       }else{
         let tg=s.adj.map(i=>stars[i]).filter(n=>n&&(n.own===null||e.en.has(n.own)));
-        if(tg.length){s.res-=30;mkFleet(s,tg[Math.random()*tg.length|0],e,Math.floor(25+Math.log10(Math.max(10,s.pop))*12+e.tech*15))}
-        else if(e.tech<5&&s.pop>=cap*.5&&Math.random()<.2){s.res-=40;e.tech++;log(`✨ ${e.name}が「${TN[e.tech]}」へ到達！[${TD[e.tech]}]`)}
+        if(tg.length&&e.min>=60){
+          e.min-=50;e.eng-=30;
+          let pow=Math.floor((30+Math.log10(Math.max(10,s.pop))*14+e.tech*20)*e.eth.atk);
+          mkFleet(s,tg[Math.random()*tg.length|0],e,pow);
+        }else if(e.tech<5&&s.pop>=cap*.5&&e.eng>=300&&Math.random()<.2){
+          e.eng-=250;e.tech++;log(`✨ ${e.name}が「${TN[e.tech]}」へ到達！[${TD[e.tech]}]`);
+        }
       }
     }
   }
   for(let i=fleets.length-1;i>=0;i--){
     let f=fleets[i],e=emps.find(x=>x.id===f.own);if(!e){fleets.splice(i,1);continue}
-    let d=Math.hypot(f.tx-f.x,f.ty-f.y);f.prg+=2.4;
+    let d=Math.hypot(f.tx-f.x,f.ty-f.y);f.prg+=2.5;
     if(f.prg>=d){
       let ts=stars[f.tid];
       if(ts){
-        if(ts.own===null){ts.own=e.id;ts.pop=100;ts.def=60;addP(ts.x,ts.y,e.col,12)}
-        else if(ts.own===e.id)ts.def=Math.min(ts.md,ts.def+f.pow*.5);
+        if(ts.own===null){ts.own=e.id;ts.pop=e.crisis?100000000:100;ts.def=70;addP(ts.x,ts.y,e.col,12)}
+        else if(ts.own===e.id||e.al.has(ts.own))ts.def=Math.min(ts.md,ts.def+f.pow*.5);
         else if(e.en.has(ts.own)){
-          ts.def-=f.pow;ts.pop=Math.max(10,ts.pop*.7);for(let k=0;k<8;k++)addP(ts.x,ts.y,'#fbbf24',12);
-          if(ts.def<=0){let oe=emps.find(x=>x.id===ts.own);ts.own=e.id;ts.def=70;if(oe&&oe.cap===ts.id){let nc=stars.find(x=>x.own===oe.id);if(nc)oe.cap=nc.id}}
+          ts.def-=f.pow;ts.dev=Math.min(100,ts.dev+25);ts.pop=Math.max(10,ts.pop*.7);
+          for(let k=0;k<8;k++)addP(ts.x,ts.y,'#fbbf24',12);
+          if(ts.def<=0){
+            let oe=emps.find(x=>x.id===ts.own);
+            if(e.crisis){ts.own=e.id;ts.cl=CLIM[7];ts.pop=10000000;ts.def=150}
+            else{ts.own=e.id;ts.def=80}
+            if(oe&&oe.cap===ts.id){let nc=stars.find(x=>x.own===oe.id);if(nc)oe.cap=nc.id}
+          }
         }
       }
       fleets.splice(i,1);
@@ -175,34 +260,37 @@ function render(){
   for(let s of stars)if(s.own!==null){let e=emps.find(x=>x.id===s.own);if(e){let r=20+Math.min(24,Math.log10(Math.max(10,s.pop))*2.5),g=ctx.createRadialGradient(s.x,s.y,2,s.x,s.y,r);g.addColorStop(0,e.col+'48');g.addColorStop(1,e.col+'00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,r,0,Math.PI*2);ctx.fill()}}
   ctx.lineWidth=.8;for(let [a,b] of links){let s1=stars[a],s2=stars[b];ctx.strokeStyle=(s1.own&&s1.own===s2.own)?(emps.find(e=>e.id===s1.own)?.col+'66'||'#1e293b'):'#1e293b';ctx.beginPath();ctx.moveTo(s1.x,s1.y);ctx.lineTo(s2.x,s2.y);ctx.stroke()}
   for(let s of stars){let e=emps.find(x=>x.id===s.own);ctx.fillStyle=e?e.col:'#64748b';let r=1.8+s.pl*.22;ctx.beginPath();ctx.arc(s.x,s.y,r,0,Math.PI*2);ctx.fill();if(e&&e.cap===s.id){ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.stroke()}if(sel&&sel.id===s.id){ctx.strokeStyle='#38bdf8';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(s.x,s.y,r+3.5,0,Math.PI*2);ctx.stroke()}}
-  for(let f of fleets){let a=Math.atan2(f.ty-f.y,f.tx-f.x),cx=f.x+Math.cos(a)*f.prg,cy=f.y+Math.sin(a)*f.prg;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx,cy,2,0,Math.PI*2);ctx.fill();ctx.strokeStyle=f.col;ctx.lineWidth=1;ctx.stroke()}
+  for(let f of fleets){let a=Math.atan2(f.ty-f.y,f.tx-f.x),cx=f.x+Math.cos(a)*f.prg,cy=f.y+Math.sin(a)*f.prg;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx,cy,2.2,0,Math.PI*2);ctx.fill();ctx.strokeStyle=f.col;ctx.lineWidth=1.2;ctx.stroke()}
   for(let i=parts.length-1;i>=0;i--){let p=parts[i];p.x+=p.vx;p.y+=p.vy;p.l--;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,2,2);if(p.l<=0)parts.splice(i,1)}
   if(tick%15===0){
     updCard();document.getElementById('yr').textContent=year;document.getElementById('gpop').textContent=fmt(stars.reduce((a,b)=>a+b.pop,0));document.getElementById('ec').textContent=emps.length;document.getElementById('fc').textContent=fleets.length;
     let sr=[...emps].map(e=>{let ms=stars.filter(s=>s.own===e.id);return{e,c:ms.length,p:ms.reduce((a,b)=>a+b.pop,0)}}).sort((a,b)=>b.p-a.p);
-    document.getElementById('e-list').innerHTML=sr.length?sr.map((x,i)=>`<div class="e-item"><div>${i+1}. <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${x.e.col};margin-right:4px"></span>${x.e.name}</div><div>Lv.${x.e.tech} ⭐${x.c} 👥${fmt(x.p)}</div></div>`).join(''):'<div style="color:#64748b">帝国なし</div>';
+    document.getElementById('e-list').innerHTML=sr.length?sr.map((x,i)=>`<div class="e-item"><div class="row"><div>${i+1}. <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${x.e.col};margin-right:4px"></span><strong>${x.e.name}</strong></div><div>Lv.${x.e.tech} ⭐${x.c} 👥${fmt(x.p)}</div></div><div style="color:#94a3b8;font-size:10px">${x.e.eth.n} | 同盟:${x.e.al.size} 敵対:${x.e.en.size} | 艦隊:${SHIPS[x.e.tech]}</div></div>`).join(''):'<div style="color:#64748b">帝国なし</div>';
     document.getElementById('logs').innerHTML=logs.map(l=>`<div>${l}</div>`).join('');
   }
 }
 function loop(){if(!paused)for(let s=0;s<spd;s++)update();render();requestAnimationFrame(loop)}
 cv.addEventListener('touchstart',e=>{
   e.preventDefault();let r=cv.getBoundingClientRect(),t=e.touches[0],near=stars.find(s=>Math.hypot(s.x-(t.clientX-r.left),s.y-(t.clientY-r.top))<15);
-  if(tool==='war'){let sp=emps.filter(e=>e.tech>=4);if(sp.length<2)log('⚔️ 宇宙戦争にはLv.4(ワープ航法)以上の国が2つ必要です');else{for(let i=0;i<sp.length;i++)for(let j=i+1;j<sp.length;j++){sp[i].en.add(sp[j].id);sp[j].en.add(sp[i].id)}log('🔥 恒星間大戦勃発！')}return}
+  if(tool==='war'){let sp=emps.filter(e=>e.tech>=4);if(sp.length<2)log('⚔️ 宇宙戦争にはLv.4以上の国が2つ必要です');else{for(let i=0;i<sp.length;i++)for(let j=i+1;j<sp.length;j++){sp[i].en.add(sp[j].id);sp[j].en.add(sp[i].id);sp[i].al.delete(sp[j].id);sp[j].al.delete(sp[i].id)}log('🔥 銀河大戦勃発！全同盟が破棄されました')}return}
   if(!near){sel=null;updCard();return}sel=near;updCard();let emp=emps.find(x=>x.id===near.own);
   if(tool==='human'){if(!emp){mkEmp(near,10);for(let k=0;k<12;k++)addP(near.x,near.y,'#38bdf8',14)}else{near.pop=Math.min(getCap(near,emp),near.pop+10);for(let k=0;k<8;k++)addP(near.x,near.y,'#38bdf8',10);log(`🧑 星系#${near.id}（${emp.name}）に人類+10人を召喚！（現在:${fmt(near.pop)}）`)}}
-  else if(tool==='tech'){if(!emp)log('⚠️ 文明がある星系をタップ');else if(emp.tech>=5)log('✨ すでに最高文明（ダイソン球・次元跳躍）です');else{emp.tech++;for(let k=0;k<15;k++)addP(near.x,near.y,'#fde047',15);log(`🔬 ${emp.name}が「${TN[emp.tech]}」へ進化！[${TD[emp.tech]}]`)}}
-  else if(tool==='terra'){near.cl=CLIM[0];for(let k=0;k<15;k++)addP(near.x,near.y,'#4ade80',15);log(`🪐 星系#${near.id}を「🌍地球型」へ改造！`)}
-  else if(tool==='fleet'){if(!emp)log('⚠️ 帝国の星をタップ');else if(emp.tech<4)log(`⚠️ ${emp.name}は現在「${TN[emp.tech]}」のため宇宙航行できません（Lv.4ワープ航法が必要）`);else{near.adj.forEach(n=>{if(stars[n])mkFleet(near,stars[n],emp,90)});log(`🚀 ${emp.name}にワープ大艦隊を派遣！`)}}
+  else if(tool==='terra'){near.cl=CLIM[0];for(let k=0;k<15;k++)addP(near.x,near.y,'#4ade80',15);log(`🪐 星系#${near.id}を「🌍ガイア惑星」へ改造！人口成長率が最大化`)}
+  else if(tool==='tech'){if(!emp)log('⚠️ 文明がある星系をタップ');else if(emp.tech>=5)log('✨ すでに最高文明です');else{emp.tech++;for(let k=0;k<15;k++)addP(near.x,near.y,'#fde047',15);log(`🔬 ${emp.name}が「${TN[emp.tech]}」へ進化！[${TD[emp.tech]}]`)}}
+  else if(tool==='dist'){if(!emp)log('⚠️ 帝国の星系をタップ');else{near.dist++;for(let k=0;k<10;k++)addP(near.x,near.y,'#60a5fa',12);log(`🏗️ 星系#${near.id}の都市地区を拡張（現在Lv.${near.dist}）`)}}
+  else if(tool==='res'){if(!emp)log('⚠️ 帝国の星系をタップ');else{emp.eng+=500;emp.min+=500;log(`💎 ${emp.name}に⚡500・💎500の資源を供給！`)}}
+  else if(tool==='fleet'){if(!emp)log('⚠️ 帝国の星をタップ');else if(emp.tech<4)log(`⚠️ ${emp.name}はまだLv.${emp.tech}のため宇宙航行できません（Lv.4ワープ航法が必要）`);else{near.adj.forEach(n=>{if(stars[n])mkFleet(near,stars[n],emp,110)});log(`🚀 ${emp.name}の「${SHIPS[emp.tech]}」が出撃！`)}}
+  else if(tool==='ally'){if(!emp||emps.length<2)log('⚠️ 他の帝国が必要です');else{let ot=emps.find(x=>x.id!==emp.id&&!x.crisis);if(ot){emp.al.add(ot.id);ot.al.add(emp.id);emp.en.delete(ot.id);ot.en.delete(emp.id);log(`🤝 ${emp.name}と${ot.name}が銀河連邦同盟を締結！`)}}}
   else if(tool==='rebel'){if(!emp||!rebel(emp))log('🏴 内乱を起こせません')}
-  else if(tool==='nova'){near.own=null;near.pop=0;near.def=10;near.cl=CLIM[6];for(let k=0;k<25;k++)addP(near.x,near.y,'#f97316',20);fleets=fleets.filter(f=>Math.hypot(f.x-near.x,f.y-near.y)>40);log(`💥 星系#${near.id}で超新星爆発！`)}
+  else if(tool==='crisis'){near.own=null;crisisActive=true;document.getElementById('crisis-st').textContent='🚨次元危機発生中';document.getElementById('crisis-st').style.color='#f43f5e';mkEmp(near,10,true)}
+  else if(tool==='nova'){near.own=null;near.pop=0;near.def=10;near.cl=CLIM[7];for(let k=0;k<25;k++)addP(near.x,near.y,'#f97316',20);fleets=fleets.filter(f=>Math.hypot(f.x-near.x,f.y-near.y)>40);log(`💥 巨像の惑星破壊兵器により星系#${near.id}が「☠️死の星」へ！`)}
   updCard();
 },{passive:false});
-document.querySelectorAll('.t-btn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.t-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');tool=b.dataset.t}));
 document.getElementById('b-pause').addEventListener('click',e=>{paused=!paused;e.target.textContent=paused?'▶️':'⏸'});
 document.getElementById('b-spd').addEventListener('click',e=>{spd=spd===1?3:spd===3?6:1;e.target.textContent=`⏩${spd}x`});
 document.getElementById('b-new').addEventListener('click',init);
 const pnl=document.getElementById('panel');document.getElementById('b-info').addEventListener('click',()=>pnl.classList.toggle('show'));document.getElementById('b-cls').addEventListener('click',()=>pnl.classList.remove('show'));
-setTimeout(()=>{init();loop()},100);
+setCat('obs');setTimeout(()=>{init();loop()},100);
 </script>
 </body>
 </html>
