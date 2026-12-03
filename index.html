@@ -8,21 +8,21 @@
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none}
 html,body{margin:0;padding:0;width:100vw;height:100dvh;background:#111318;color:#eee;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden;touch-action:none}
-#top{background:#1e212b;padding:6px 8px;display:flex;flex-direction:column;gap:4px;border-bottom:1px solid #353b4d}
+#top{background:#1e212b;padding:6px 8px;display:flex;flex-direction:column;gap:4px;border-bottom:1px solid #353b4d;flex-shrink:0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:4px}
 .stats{display:flex;gap:4px;font-size:10px;flex-wrap:wrap}
 .stat{background:#111318;padding:2px 5px;border-radius:4px}
-#wrap{flex:1;display:flex;justify-content:center;align-items:center;background:#0a0c10;position:relative;overflow:hidden}
-canvas{image-rendering:pixelated;background:#1a436e}
+#wrap{flex:1;width:100%;display:flex;justify-content:center;align-items:center;background:#0a0c10;position:relative;overflow:hidden}
+canvas{image-rendering:pixelated;background:#1a436e;display:block}
 #panel{position:absolute;top:6px;left:6px;right:6px;background:rgba(24,27,36,.96);border:1px solid #4a5168;border-radius:8px;padding:10px;font-size:11px;max-height:65%;overflow-y:auto;display:none;z-index:20;touch-action:pan-y}
 #panel.show{display:block}
 .k-item{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #2e3446}
 #toast{position:absolute;bottom:6px;left:6px;right:6px;background:rgba(15,17,22,.85);color:#ffd166;font-size:11px;padding:4px;border-radius:4px;text-align:center;pointer-events:none}
-#bot{background:#1e212b;border-top:1px solid #353b4d;padding:5px 6px 8px;display:flex;flex-direction:column;gap:5px}
+#bot{background:#1e212b;border-top:1px solid #353b4d;padding:6px 8px 12px;display:flex;flex-direction:column;gap:6px;flex-shrink:0}
 .tabs{display:flex;gap:4px}
-.tab{flex:1;background:#282c3a;color:#aaa;border:none;padding:4px;border-radius:4px;font-size:11px}
+.tab{flex:1;background:#282c3a;color:#aaa;border:none;padding:5px;border-radius:4px;font-size:11px}
 .tab.active{background:#3d4459;color:#fff;font-weight:bold}
-#bar{display:flex;gap:5px;overflow-x:auto;touch-action:pan-x}
+#bar{display:flex;gap:5px;overflow-x:auto;min-height:30px;touch-action:pan-x}
 #bar::-webkit-scrollbar{display:none}
 button.t-btn,button.c-btn{background:#2d3343;color:#fff;border:1px solid #454d66;padding:5px 8px;border-radius:6px;font-size:11px;white-space:nowrap;flex-shrink:0}
 button.t-btn.active{background:#e67e22;border-color:#f39c12;font-weight:bold}
@@ -49,7 +49,7 @@ button.t-btn.active{background:#e67e22;border-color:#f39c12;font-weight:bold}
 </div>
 <div id="wrap">
   <canvas id="cv"></canvas>
-  <div id="toast">種族を配置して文明と戦争を見守ろう！</div>
+  <div id="toast">読み込み中...</div>
   <div id="panel">
     <div class="row" style="margin-bottom:6px"><strong>👑 世界の勢力図 & 王朝史</strong><button class="c-btn" id="b-cls">閉じる</button></div>
     <div id="k-list" style="margin-bottom:8px"></div>
@@ -69,11 +69,12 @@ button.t-btn.active{background:#e67e22;border-color:#f39c12;font-weight:bold}
   <div id="bar"></div>
 </div>
 <script>
+window.onerror=function(m,u,l){document.getElementById('toast').textContent='Error(L'+l+'): '+m};
 const W=80,H=96;let TS=4;
 const COL=['#1a436e','#2966a3','#e2c778','#5ca342','#2f6322','#6e737b','#e2e8f0','#e53e3e','#2d3748','#a5f3fc'];
 const KCOL=['#ff4d4d','#4da6ff','#ffcc00','#b366ff','#ff8533','#00e6ac','#ff66b3','#a3ff1a','#ff9999','#66d9ff','#ffe066','#d9b3ff'];
 const RACES={human:{n:'人間',c:'#fff',hp:100,atk:12},elf:{n:'エルフ',c:'#86efac',hp:90,atk:14},orc:{n:'オーク',c:'#fca5a5',hp:140,atk:18},dwarf:{n:'ドワーフ',c:'#fde047',hp:130,atk:15}};
-const ERAS=[{n:'☀️希望の時代',c:'#ffd166'},{n:'🔥灼熱の時代',c:'#ff7b54'},{n:'❄️氷河時代',c:'#7dd3fc'},{n:'🌑混沌の時代',c:'#c084fc'}];
+const ERAS=[{n:'☀️希望の時代'},{n:'🔥灼熱の時代'},{n:'❄️氷河時代'},{n:'🌑混沌の時代'}];
 const TOOLS={
   civ:[['human','🧑人間'],['elf','🧝エルフ'],['orc','👹オーク'],['dwarf','🧔ドワーフ'],['bless','✨祝福'],['war','⚔️強制戦争'],['rebel','🏴反乱誘発']],
   nat:[['forest','🌲森'],['rain','🌧雨'],['water','🌊海'],['sand','🏖砂浜'],['grass','🌱草原'],['mountain','⛰山'],['snow','❄️雪']],
@@ -87,10 +88,15 @@ function genName(u){for(let i=0;i<100;i++){let n=PN[Math.random()*PN.length|0]+G
 let grid=[],fire=[],terr=[],units=[],blds=[],kings=[],boats=[],dragons=[],parts=[],logs=[];
 let tick=0,year=1,eraIdx=0,paused=false,spd=1,tool='human',bsz=2,touching=false;
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),wrap=document.getElementById('wrap');
-function resize(){TS=Math.max(2,Math.floor(Math.min(((wrap.clientWidth||innerWidth)-8)/W,((wrap.clientHeight||innerHeight-165)-8)/H)));cv.width=W*TS;cv.height=H*TS}
+function resize(){
+  let ww=wrap.clientWidth||window.innerWidth;
+  let wh=wrap.clientHeight||(window.innerHeight-180);
+  TS=Math.max(2,Math.floor(Math.min((ww-8)/W,(wh-8)/H)));
+  cv.width=W*TS;cv.height=H*TS;
+}
 function setCat(cat){
   const bar=document.getElementById('bar');
-  bar.innerHTML=TOOLS[cat].map((t,i)=>`<button class="t-btn ${t[0]===tool?'active':''}" data-t="${t[0]}">${t[1]}</button>`).join('');
+  bar.innerHTML=TOOLS[cat].map(t=>`<button class="t-btn ${t[0]===tool?'active':''}" data-t="${t[0]}">${t[1]}</button>`).join('');
   bar.querySelectorAll('.t-btn').forEach(b=>b.addEventListener('click',()=>{bar.querySelectorAll('.t-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');tool=b.dataset.t}));
 }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');setCat(t.dataset.cat)}));
@@ -252,3 +258,12 @@ function pos(e){let r=cv.getBoundingClientRect(),t=e.touches[0];return{x:(t.clie
 cv.addEventListener('touchstart',e=>{e.preventDefault();touching=true;let p=pos(e);apply(p.x,p.y)},{passive:false});
 cv.addEventListener('touchmove',e=>{e.preventDefault();if(touching){let p=pos(e);apply(p.x,p.y)}},{passive:false});
 cv.addEventListener('touchend',()=>touching=false);
+document.getElementById('b-sz').addEventListener('input',e=>{bsz=+e.target.value;document.getElementById('b-val').textContent=bsz});
+document.getElementById('b-pause').addEventListener('click',e=>{paused=!paused;e.target.textContent=paused?'▶️':'⏸'});
+document.getElementById('b-spd').addEventListener('click',e=>{spd=spd===1?3:spd===3?6:1;e.target.textContent=`⏩${spd}x`});
+document.getElementById('b-new').addEventListener('click',init);
+const pnl=document.getElementById('panel');document.getElementById('b-info').addEventListener('click',()=>pnl.classList.toggle('show'));document.getElementById('b-cls').addEventListener('click',()=>pnl.classList.remove('show'));
+setCat('civ');setTimeout(()=>{init();loop()},100);
+</script>
+</body>
+</html>
