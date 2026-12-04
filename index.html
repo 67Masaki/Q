@@ -62,8 +62,8 @@
     align-items: center;
   }
   .planet-card { border-color: #6f42c1; background: #1d1829; }
-  .card-title { font-weight: bold; font-size: 0.92rem; margin-bottom: 3px; }
-  .card-sub { font-size: 0.78rem; color: #aaa; }
+  .card-title { font-weight: bold; font-size: 0.9rem; margin-bottom: 3px; }
+  .card-sub { font-size: 0.76rem; color: #aaa; }
   .buy-btn {
     background: #007bff;
     color: #fff;
@@ -71,7 +71,7 @@
     border-radius: 6px;
     padding: 8px 10px;
     font-weight: bold;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     cursor: pointer;
     min-width: 82px;
   }
@@ -90,10 +90,10 @@
 
   <canvas id="gameCanvas" width="640" height="520"></canvas>
 
-  <div class="section-title">▼ 通常強化（コインで強化）</div>
+  <div class="section-title">▼ 通常強化（コインで強化 / レーザーは発生しません）</div>
   <div class="shop" id="normalShop"></div>
 
-  <div class="section-title">▼ 惑星・転生解放（到達ステージ条件で解放＆リセット周回）</div>
+  <div class="section-title">▼ 惑星ボール（到達ステージ条件で転生解放 / 全体レーザー発動）</div>
   <div class="shop" id="planetShop"></div>
 </div>
 
@@ -117,28 +117,38 @@ function formatNum(num) {
   return (num / Math.pow(1000, tier)).toFixed(2) + unit;
 }
 
-let coin = 0, stage = 1, maxStage = 1, prestigeMult = 1.0, laserLv = 0, tapLv = 1;
+let coin = 0, stage = 1, maxStage = 1, prestigeMult = 1.0, laserLv = 1, tapLv = 1;
 
-// 通常ボール（コインで購入・強化）
+// 通常ボール（全9種類）
 const normalBalls = [
-  { id: 'white', name: '白ボール', baseCost: 10, baseDmg: 1, speed: 5.0, r: 9, color: '#ffffff', lv: 1 },
-  { id: 'tennis', name: 'テニス球', baseCost: 120, baseDmg: 8, speed: 6.8, r: 9, color: '#ccff00', lv: 0 },
-  { id: 'basket', name: 'バスケ球', baseCost: 1500, baseDmg: 65, speed: 4.8, r: 13, color: '#ff7700', lv: 0 },
-  { id: 'bowling', name: 'ボウリング', baseCost: 18000, baseDmg: 550, speed: 4.0, r: 15, color: '#4488ff', lv: 0 }
+  { id: 'white', name: '白ボール', baseCost: 10, baseDmg: 1, speed: 5.0, r: 8, color: '#ffffff', lv: 1 },
+  { id: 'golf', name: 'ゴルフ球', baseCost: 80, baseDmg: 5, speed: 6.2, r: 7, color: '#e6e6e6', lv: 0 },
+  { id: 'tennis', name: 'テニス球', baseCost: 500, baseDmg: 25, speed: 7.0, r: 9, color: '#ccff00', lv: 0 },
+  { id: 'baseball', name: '野球ボール', baseCost: 3000, baseDmg: 120, speed: 6.0, r: 9, color: '#fff0f0', lv: 0 },
+  { id: 'basket', name: 'バスケ球', baseCost: 18000, baseDmg: 600, speed: 4.8, r: 13, color: '#ff7700', lv: 0 },
+  { id: 'soccer', name: 'サッカー球', baseCost: 110000, baseDmg: 3000, speed: 5.5, r: 12, color: '#00cc88', lv: 0 },
+  { id: 'volley', name: 'バレー球', baseCost: 650000, baseDmg: 15000, speed: 5.8, r: 12, color: '#ffdd44', lv: 0 },
+  { id: 'bowling', name: 'ボウリング', baseCost: 4000000, baseDmg: 75000, speed: 4.0, r: 15, color: '#4488ff', lv: 0 },
+  { id: 'billiard', name: 'ビリヤード8番', baseCost: 25000000, baseDmg: 400000, speed: 6.5, r: 10, color: '#8844ff', lv: 0 }
 ];
 
-// 惑星ボール（到達ステージ条件＋リセットで永続解放）
+// 惑星ボール（全9種類・ステージ条件で転生解放・全体レーザー付き）
 const planetBalls = [
-  { id: 'moon', name: '月 (Moon)', reqStage: 5, baseDmg: 3000, speed: 5.2, r: 14, color: '#d8d8d8', unlocked: false },
-  { id: 'mars', name: '火星 (Mars)', reqStage: 10, baseDmg: 25000, speed: 5.8, r: 15, color: '#ff4d4d', unlocked: false },
-  { id: 'earth', name: '地球 (Earth)', reqStage: 15, baseDmg: 200000, speed: 6.2, r: 16, color: '#3399ff', unlocked: false },
-  { id: 'saturn', name: '土星 (Saturn)', reqStage: 20, baseDmg: 1800000, speed: 6.8, r: 17, color: '#e0b0ff', ring: true, unlocked: false }
+  { id: 'moon', name: '月 (Moon)', reqStage: 30, baseDmg: 50000, speed: 5.2, r: 13, color: '#dcdcdc', unlocked: false },
+  { id: 'mercury', name: '水星 (Mercury)', reqStage: 45, baseDmg: 350000, speed: 6.5, r: 12, color: '#b5a7a7', unlocked: false },
+  { id: 'venus', name: '金星 (Venus)', reqStage: 60, baseDmg: 2500000, speed: 5.8, r: 14, color: '#f5cc7f', unlocked: false },
+  { id: 'earth', name: '地球 (Earth)', reqStage: 80, baseDmg: 18000000, speed: 6.0, r: 15, color: '#3399ff', unlocked: false },
+  { id: 'mars', name: '火星 (Mars)', reqStage: 100, baseDmg: 130000000, speed: 6.2, r: 14, color: '#ff4d4d', unlocked: false },
+  { id: 'jupiter', name: '木星 (Jupiter)', reqStage: 125, baseDmg: 950000000, speed: 4.8, r: 18, color: '#e09f70', unlocked: false },
+  { id: 'saturn', name: '土星 (Saturn)', reqStage: 150, baseDmg: 7000000000, speed: 5.5, r: 17, color: '#e0b0ff', ring: true, unlocked: false },
+  { id: 'uranus', name: '天王星 (Uranus)', reqStage: 180, baseDmg: 50000000000, speed: 6.0, r: 16, color: '#7de3f4', unlocked: false },
+  { id: 'sun', name: '太陽 (Sun)', reqStage: 220, baseDmg: 400000000000, speed: 7.0, r: 20, color: '#ffaa00', unlocked: false }
 ];
 
 let activeBalls = [];
 let targets = [];
 let lasers = [];
-function getCost(base, lv) {
+ function getCost(base, lv) {
   return Math.floor(base * Math.pow(1.18, lv));
 }
 
@@ -149,7 +159,7 @@ function rebuildBalls() {
       const angle = -Math.PI / 4 + (Math.random() - 0.5) * 1.8;
       activeBalls.push({
         type: bt,
-        dmg: bt.baseDmg * bt.lv,
+        isPlanet: false,
         x: canvas.width / 2,
         y: canvas.height - 30,
         vx: Math.cos(angle) * bt.speed,
@@ -164,7 +174,7 @@ function rebuildBalls() {
       const angle = -Math.PI / 4 + (Math.random() - 0.5) * 1.8;
       activeBalls.push({
         type: pt,
-        dmg: pt.baseDmg * prestigeMult,
+        isPlanet: true,
         x: canvas.width / 2,
         y: canvas.height - 30,
         vx: Math.cos(angle) * pt.speed,
@@ -178,7 +188,7 @@ function rebuildBalls() {
 
 function spawnTargets() {
   targets = [];
-  const baseHp = Math.floor(15 * Math.pow(1.32, stage - 1));
+  const baseHp = Math.floor(15 * Math.pow(1.25, stage - 1));
   const fixedRadius = 36;
   const targetCount = 10;
 
@@ -203,22 +213,23 @@ function spawnTargets() {
   }
 }
 
- function getGradientColor(hp, maxHp) {
+function getGradientColor(hp, maxHp) {
   const ratio = Math.max(0, Math.min(1, hp / maxHp));
   const hue = (1 - ratio) * 195;
   return `hsl(${hue}, 85%, 50%)`;
 }
 
-function damageTarget(t, dmg, triggerLaser = false) {
+function damageTarget(t, dmg, isPlanetHit = false) {
   if (!targets.includes(t)) return;
   const actual = Math.min(t.hp, dmg);
   t.hp -= actual;
   coin += actual * prestigeMult;
 
-  if (triggerLaser && laserLv > 0) {
+  if (isPlanetHit) {
     const laserDmg = dmg * (0.25 * laserLv);
-    targets.forEach(other => {
-      if (other !== t && Math.hypot(other.x - t.x, other.y - t.y) <= 200) {
+    const snapshot = [...targets];
+    snapshot.forEach(other => {
+      if (other !== t && targets.includes(other)) {
         lasers.push({ x1: t.x, y1: t.y, x2: other.x, y2: other.y, life: 6 });
         damageTarget(other, laserDmg, false);
       }
@@ -242,29 +253,28 @@ canvas.addEventListener('pointerdown', (e) => {
   const mx = (e.clientX - rect.left) * scaleX;
   const my = (e.clientY - rect.top) * scaleY;
 
-  const tapDmg = Math.pow(2, tapLv - 1) * prestigeMult;
+  const tapDmg = tapLv * prestigeMult;
   targets.forEach(t => {
     if (Math.hypot(mx - t.x, my - t.y) <= t.r) {
       damageTarget(t, tapDmg, false);
     }
   });
 });
-
-function initShop() {
+ function initShop() {
   let nHtml = `
     <div class="card">
       <div>
         <div class="card-title" id="titleTap">タップ攻撃 Lv.1</div>
-        <div class="card-sub" id="subTap">威力: 1</div>
+        <div class="card-sub" id="subTap">威力: 1 (+1ずつ)</div>
       </div>
       <button class="buy-btn" id="btnTap" onclick="buyTap()">15</button>
     </div>
     <div class="card">
       <div>
-        <div class="card-title" id="titleLaser">レーザー連鎖 Lv.0</div>
-        <div class="card-sub" id="subLaser">拡散: 0%</div>
+        <div class="card-title" id="titleLaser">惑星レーザー Lv.1</div>
+        <div class="card-sub" id="subLaser">全体拡散: 25%</div>
       </div>
-      <button class="buy-btn" id="btnLaser" onclick="buyLaser()">500</button>
+      <button class="buy-btn" id="btnLaser" onclick="buyLaser()">10K</button>
     </div>
   `;
   normalBalls.forEach((bt, idx) => {
@@ -272,9 +282,9 @@ function initShop() {
       <div class="card">
         <div>
           <div class="card-title" id="titleBall${idx}">${bt.name}</div>
-          <div class="card-sub" id="subBall${idx}">威力: ${bt.baseDmg} / 速:${bt.speed}</div>
+          <div class="card-sub" id="subBall${idx}">威力: ${formatNum(bt.baseDmg)} / 速:${bt.speed}</div>
         </div>
-        <button class="buy-btn" id="btnBall${idx}" onclick="buyBall(${idx})">${bt.baseCost}</button>
+        <button class="buy-btn" id="btnBall${idx}" onclick="buyBall(${idx})">${formatNum(bt.baseCost)}</button>
       </div>
     `;
   });
@@ -294,17 +304,18 @@ function initShop() {
   });
   document.getElementById('planetShop').innerHTML = pHtml;
 }
- function updateShopUI() {
+
+function updateShopUI() {
   const tapCost = getCost(15, tapLv - 1);
   document.getElementById('titleTap').textContent = `タップ攻撃 Lv.${tapLv}`;
-  document.getElementById('subTap').textContent = `威力: ${formatNum(Math.pow(2, tapLv - 1))}`;
+  document.getElementById('subTap').textContent = `威力: ${formatNum(tapLv)} (+1ずつ)`;
   const btnTap = document.getElementById('btnTap');
   btnTap.textContent = formatNum(tapCost);
   btnTap.disabled = coin < tapCost;
 
-  const laserCost = getCost(500, laserLv);
-  document.getElementById('titleLaser').textContent = `レーザー連鎖 Lv.${laserLv}`;
-  document.getElementById('subLaser').textContent = `拡散: ${laserLv * 25}%`;
+  const laserCost = getCost(10000, laserLv - 1);
+  document.getElementById('titleLaser').textContent = `惑星レーザー Lv.${laserLv}`;
+  document.getElementById('subLaser').textContent = `全体拡散: ${laserLv * 25}%`;
   const btnLaser = document.getElementById('btnLaser');
   btnLaser.textContent = formatNum(laserCost);
   btnLaser.disabled = coin < laserCost;
@@ -322,8 +333,8 @@ function initShop() {
   planetBalls.forEach((pt, idx) => {
     const btn = document.getElementById(`btnPlanet${idx}`);
     if (pt.unlocked) {
-      document.getElementById(`subPlanet${idx}`).textContent = `解放済 / 威力: ${formatNum(pt.baseDmg * prestigeMult)}`;
-      btn.textContent = '稼働中';
+      document.getElementById(`subPlanet${idx}`).textContent = `稼働中 / 威力: ${formatNum(pt.baseDmg * prestigeMult)}`;
+      btn.textContent = '解放済';
       btn.disabled = true;
     } else {
       document.getElementById(`subPlanet${idx}`).textContent = `条件: Stage ${pt.reqStage} (転生リセット)`;
@@ -338,7 +349,7 @@ window.buyTap = () => {
   if (coin >= cost) { coin -= cost; tapLv++; saveGame(); }
 };
 window.buyLaser = () => {
-  const cost = getCost(500, laserLv);
+  const cost = getCost(10000, laserLv - 1);
   if (coin >= cost) { coin -= cost; laserLv++; saveGame(); }
 };
 window.buyBall = (idx) => {
@@ -357,8 +368,7 @@ window.unlockPlanet = (idx) => {
   const pt = planetBalls[idx];
   if (pt.unlocked || maxStage < pt.reqStage) return;
   pt.unlocked = true;
-  prestigeMult += 1.5;
-  laserLv = Math.max(1, laserLv);
+  prestigeMult += 2.0;
   coin = 0;
   stage = 1;
   tapLv = 1;
@@ -373,11 +383,11 @@ window.unlockPlanet = (idx) => {
     balls: normalBalls.map(b => b.lv),
     planets: planetBalls.map(p => p.unlocked)
   };
-  localStorage.setItem('idleBallsSaveV3', JSON.stringify(data));
+  localStorage.setItem('idleBallsSaveV4', JSON.stringify(data));
 }
 
 function loadGame() {
-  const raw = localStorage.getItem('idleBallsSaveV3');
+  const raw = localStorage.getItem('idleBallsSaveV4');
   if (!raw) return;
   try {
     const data = JSON.parse(raw);
@@ -385,7 +395,7 @@ function loadGame() {
     stage = data.stage || 1;
     maxStage = data.maxStage || stage;
     prestigeMult = data.prestigeMult || 1.0;
-    laserLv = data.laserLv || 0;
+    laserLv = data.laserLv || 1;
     tapLv = data.tapLv || 1;
     if (Array.isArray(data.balls)) {
       data.balls.forEach((lv, i) => { if (normalBalls[i]) normalBalls[i].lv = lv; });
@@ -429,8 +439,8 @@ function update() {
         b.vy -= 2 * dot * ny;
         b.x = t.x + nx * (b.r + t.r + 1);
         b.y = t.y + ny * (b.r + t.r + 1);
-        const currentDmg = b.type.lv ? b.type.baseDmg * b.type.lv : b.type.baseDmg * prestigeMult;
-        damageTarget(t, currentDmg, true);
+        const currentDmg = b.isPlanet ? b.type.baseDmg * prestigeMult : b.type.baseDmg * b.type.lv;
+        damageTarget(t, currentDmg, b.isPlanet);
         break;
       }
     }
