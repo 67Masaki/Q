@@ -138,6 +138,71 @@ const planetBalls = [
 let activeBalls = [];
 let targets = [];
 let lasers = [];
+function getCost(base, lv) {
+  return Math.floor(base * Math.pow(1.18, lv));
+}
+
+function rebuildBalls() {
+  activeBalls = [];
+  normalBalls.forEach(bt => {
+    if (bt.lv > 0) {
+      const angle = -Math.PI / 4 + (Math.random() - 0.5) * 1.8;
+      activeBalls.push({
+        type: bt,
+        dmg: bt.baseDmg * bt.lv,
+        x: canvas.width / 2,
+        y: canvas.height - 30,
+        vx: Math.cos(angle) * bt.speed,
+        vy: Math.sin(angle) * bt.speed,
+        r: bt.r,
+        speed: bt.speed
+      });
+    }
+  });
+  planetBalls.forEach(pt => {
+    if (pt.unlocked) {
+      const angle = -Math.PI / 4 + (Math.random() - 0.5) * 1.8;
+      activeBalls.push({
+        type: pt,
+        dmg: pt.baseDmg * prestigeMult,
+        x: canvas.width / 2,
+        y: canvas.height - 30,
+        vx: Math.cos(angle) * pt.speed,
+        vy: Math.sin(angle) * pt.speed,
+        r: pt.r,
+        speed: pt.speed
+      });
+    }
+  });
+}
+
+function spawnTargets() {
+  targets = [];
+  const baseHp = Math.floor(15 * Math.pow(1.32, stage - 1));
+  const fixedRadius = 36;
+  const targetCount = 10;
+
+  for (let i = 0; i < targetCount; i++) {
+    let x, y, valid = false, tries = 0;
+    while (!valid && tries < 150) {
+      x = fixedRadius + 15 + Math.random() * (canvas.width - (fixedRadius + 15) * 2);
+      y = fixedRadius + 15 + Math.random() * (canvas.height - (fixedRadius + 15) * 2 - 35);
+      valid = true;
+      for (const other of targets) {
+        if (Math.hypot(x - other.x, y - other.y) < fixedRadius * 2 + 8) {
+          valid = false;
+          break;
+        }
+      }
+      tries++;
+    }
+    if (valid) {
+      const hp = Math.floor(baseHp * (0.85 + Math.random() * 0.4));
+      targets.push({ x, y, r: fixedRadius, hp, maxHp: hp });
+    }
+  }
+}
+
  function getGradientColor(hp, maxHp) {
   const ratio = Math.max(0, Math.min(1, hp / maxHp));
   const hue = (1 - ratio) * 195;
