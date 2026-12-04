@@ -2,184 +2,450 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>プラネット・クロニクル風</title>
+<title>Idle Balls 完全版リファレンス＆デモ</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-  body { background: #070b14; color: #fff; font-family: sans-serif; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-  .bar { background: #0f172a; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; }
-  .badge { background: #1e293b; padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: bold; }
-  .era { color: #facc15; border: 1px solid #854d0e; }
-  .controls { background: #0f172a; padding: 6px 10px; display: flex; flex-wrap: wrap; gap: 5px; border-bottom: 1px solid #1e293b; }
-  button { background: #1e293b; color: #fff; border: 1px solid #334155; padding: 6px 9px; border-radius: 6px; font-size: 12px; }
-  button.active { background: #15803d; border-color: #22c55e; }
-  button.red { background: #991b1b; }
-  button.blue { background: #1d4ed8; }
-  .main { position: relative; flex: 1; background: #030712; }
-  canvas { width: 100%; height: 100%; display: block; }
-  .stats { position: absolute; bottom: 8px; left: 10px; font-size: 12px; color: #94a3b8; pointer-events: none; }
-  .toggles { position: absolute; top: 8px; left: 8px; display: flex; gap: 5px; }
-  .log { height: 100px; background: #0b1120; padding: 8px; overflow-y: auto; font-size: 12px; border-top: 1px solid #1e293b; }
-  .log div { margin-bottom: 4px; border-bottom: 1px dashed #1e293b; padding-bottom: 2px; }
-  .log span { color: #38bdf8; font-weight: bold; margin-right: 5px; }
-  .powers { background: #0f172a; padding: 8px; display: flex; gap: 6px; border-top: 1px solid #334155; }
-  .powers button { flex: 1; padding: 8px 2px; font-weight: bold; }
+  body { margin: 0; font-family: sans-serif; display: flex; height: 100vh; color: #222; background: #f4f6f8; }
+  .left-pane { width: 46%; padding: 20px; overflow-y: auto; border-right: 2px solid #ddd; background: #fff; box-sizing: border-box; font-size: 0.9rem; }
+  .right-pane { width: 54%; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; }
+  h2 { border-bottom: 2px solid #007bff; padding-bottom: 4px; font-size: 1.05rem; margin-top: 18px; }
+  h2:first-child { margin-top: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.82rem; }
+  th, td { border: 1px solid #ccc; padding: 5px; text-align: left; }
+  th { background: #eef4ff; }
+  code { background: #f0f0f0; padding: 2px 4px; border-radius: 4px; font-family: monospace; }
+  canvas { background: #111; border-radius: 8px; display: block; margin: 0 auto; cursor: pointer; }
+  .stats { text-align: center; font-weight: bold; font-size: 1rem; background: #fff; padding: 8px; border-radius: 6px; border: 1px solid #ddd; }
+  .boosters { display: flex; gap: 6px; justify-content: center; }
+  .boost-btn { background: #28a745; flex: 1; padding: 6px; font-size: 0.8rem; }
+  .boost-btn.active { background: #ff9800; color: #000; }
+  .shop { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .card { background: #fff; border: 1px solid #ccc; border-radius: 6px; padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; }
+  .card-info { font-size: 0.8rem; }
+  .card-title { font-weight: bold; }
+  button { padding: 5px 9px; border: none; border-radius: 5px; background: #007bff; color: #fff; font-weight: bold; cursor: pointer; font-size: 0.8rem; }
+  button:disabled { background: #bbb; cursor: not-allowed; }
+  .prestige-btn { background: #d9534f; width: 100%; padding: 8px; font-size: 0.88rem; }
+  .offline-banner { background: #fff3cd; border: 1px solid #ffeeba; padding: 8px; border-radius: 6px; text-align: center; font-size: 0.85rem; display: none; }
 </style>
 </head>
 <body>
 
-<div class="bar">
-  <div class="badge" id="date">2026年1月</div>
-  <div class="badge era" id="era">情報時代 第1期</div>
+<div class="left-pane">
+  <h2>1. 数値フォーマット (K, M, B, T, aa, ab...)</h2>
+  <p><code>1000</code>ごとに単位を繰り上げ、<code>T</code>（10^12）以降は26進数変換で <code>aa, ab, ac...</code> を生成します。</p>
+
+  <h2>2. ボール＆惑星ステータス一覧</h2>
+  <table>
+    <tr><th>種類</th><th>基礎威力</th><th>速度</th><th>特徴</th></tr>
+    <tr><td>白ボール</td><td>1</td><td>4.2</td><td>初期球・標準バランス</td></tr>
+    <tr><td>テニス球</td><td>8</td><td>5.8</td><td>高速移動で手数を稼ぐ</td></tr>
+    <tr><td>バスケ球</td><td>65</td><td>3.6</td><td>大型で複数ターゲットに接触</td></tr>
+    <tr><td>ボウリング</td><td>550</td><td>3.0</td><td>低速だが一撃が高威力</td></tr>
+    <tr><td>惑星(土星)</td><td>4,500</td><td>4.5</td><td>最上位・高威力＆リング描画</td></tr>
+  </table>
+
+  <h2>3. レーザー・ブースター・放置収益</h2>
+  <ul>
+    <li><strong>レーザー連鎖：</strong>衝突円から半径 <code>140px</code> 以内の別円へ拡散ダメージ＋水色ラインを描画します。</li>
+    <li><strong>一時ブースター：</strong>15秒間「収益2倍」「ボール数2倍」「タップ10倍」を発動します。</li>
+    <li><strong>自動セーブ＆放置収益：</strong><code>localStorage</code> に進行度と終了時刻を保存し、再訪問時に経過秒数分のコインを自動付与します。</li>
+  </ul>
 </div>
 
-<div class="controls">
-  <button id="s0" onclick="setSpd(0)">⏸ 停止</button>
-  <button id="s1" class="active" onclick="setSpd(1)">▶ 1倍</button>
-  <button id="s4" onclick="setSpd(4)">⏩ 4倍</button>
-  <button id="s12" onclick="setSpd(12)">⏩ 12倍</button>
-  <button class="red" onclick="skip(1)">1年スキップ</button>
-  <button onclick="skip(10)">10年スキップ</button>
-  <button class="blue" onclick="init()">🌍 新規</button>
-</div>
-
-<div class="main">
-  <div class="toggles">
-    <button id="tName" class="active" onclick="tog('name')">🏷 地名</button>
-    <button id="tTrade" class="active" onclick="tog('trade')">✨ 交易路</button>
+<div class="right-pane">
+  <div id="offlineBanner" class="offline-banner"></div>
+  <div class="stats">
+    Stage: <span id="stage">1</span> | Coin: <span id="coin">0</span> | Prestige倍率: x<span id="pMult">1.0</span>
   </div>
-  <canvas id="cv"></canvas>
-  <div class="stats" id="st">総人口: 80.0億人<br>人工衛星: 10基 / 技術Lv: 1</div>
+
+  <canvas id="gameCanvas" width="380" height="290"></canvas>
+
+  <div class="boosters">
+    <button id="btnBoostRev" class="boost-btn">収益 x2 (15秒)</button>
+    <button id="btnBoostBall" class="boost-btn">ボール x2 (15秒)</button>
+    <button id="btnBoostTap" class="boost-btn">タップ x10 (15秒)</button>
+  </div>
+
+  <div class="shop" id="shopContainer"></div>
+
+  <button id="btnPrestige" class="prestige-btn">
+    Prestige（Stage 10以上で解放）
+  </button>
 </div>
-
-<div class="log" id="lg"></div>
-
-<div class="powers">
-  <button onclick="bless()">🌾 豊穣の祝福</button>
-  <button onclick="inspire()">💡 ひらめき</button>
-  <button onclick="launchSat()">🛰️ 衛星追加</button>
-</div>
-
 <script>
-const cv = document.getElementById('cv');
-const ctx = cv.getContext('2d');
-let yr = 2026, mo = 1, spd = 1, rot = 0, cities = [], sats = 10, tech = 1;
-let showName = true, showTrade = true, frame = 0;
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
 
-const names = ["サクラメント","トロント","ダラス","セビリア","ダカール","ネオ東京","ルナベース","バランキージャ","オマハ","ボルチモア","フンシャル","グアヤキル"];
-const nats = [
-  {n:"北米連邦", c:"#f97316"}, {n:"ポルトガル共和国", c:"#3b82f6"},
-  {n:"ハイチ連合", c:"#eab308"}, {n:"セネガル共和国", c:"#22c55e"}
+// 大きな数値の単位変換 (K, M, B, T, aa, ab...)
+function formatNum(num) {
+  if (num < 1000) return Math.floor(num).toString();
+  const baseUnits = ["", "K", "M", "B", "T"];
+  const tier = Math.floor(Math.log10(num) / 3);
+  let unit = "";
+  if (tier < baseUnits.length) {
+    unit = baseUnits[tier];
+  } else {
+    const idx = tier - baseUnits.length;
+    const first = String.fromCharCode(97 + Math.floor(idx / 26));
+    const second = String.fromCharCode(97 + (idx % 26));
+    unit = first + second;
+  }
+  return (num / Math.pow(1000, tier)).toFixed(2) + unit;
+}
+
+let coin = 0, stage = 1, prestigeMult = 1.0, laserLv = 0, tapLv = 1;
+let boostRev = 0, boostBall = 0, boostTap = 0;
+
+// ボール＆惑星データ
+const ballTypes = [
+  { id: 'white', name: '白ボール', baseCost: 10, baseDmg: 1, speed: 4.2, r: 7, color: '#ffffff', lv: 1 },
+  { id: 'tennis', name: 'テニス球', baseCost: 120, baseDmg: 8, speed: 5.8, r: 7, color: '#ccff00', lv: 0 },
+  { id: 'basket', name: 'バスケ球', baseCost: 1500, baseDmg: 65, speed: 3.6, r: 11, color: '#ff7700', lv: 0 },
+  { id: 'bowling', name: 'ボウリング', baseCost: 18000, baseDmg: 550, speed: 3.0, r: 12, color: '#4488ff', lv: 0 },
+  { id: 'planet', name: '惑星(土星)', baseCost: 220000, baseDmg: 4500, speed: 4.5, r: 13, color: '#e0b0ff', ring: true, lv: 0 }
 ];
 
-function resize() { cv.width = cv.parentElement.clientWidth; cv.height = cv.parentElement.clientHeight; }
-window.onresize = resize; resize();
+let activeBalls = [];
+let targets = [];
+let lasers = [];
 
-function init() {
-  yr = 2026; mo = 1; sats = 10; tech = 1; cities = [];
-  document.getElementById('lg').innerHTML = '';
-  for (let i = 0; i < 8; i++) {
-    let nat = nats[i % nats.length];
-    cities.push({ name: names[i], nat: nat.n, col: nat.c, lon: Math.random()*6.28, lat: (Math.random()-0.5)*2, pop: 200+Math.floor(Math.random()*300) });
-  }
-  log("新たな惑星の歴史が幕を開けました。");
-  ui();
+function getCost(base, lv) {
+  return Math.floor(base * Math.pow(1.18, lv));
 }
 
-function log(txt) {
-  const d = document.createElement('div');
-  d.innerHTML = `<span>${yr}年${mo}月</span>${txt}`;
-  document.getElementById('lg').prepend(d);
+function getTotalDPS() {
+  let dps = 0;
+  ballTypes.forEach(bt => {
+    if (bt.lv > 0) dps += bt.baseDmg * bt.lv * (bt.speed / 2);
+  });
+  return dps * prestigeMult;
 }
 
-function setSpd(s) {
-  spd = s;
-  [0,1,4,12].forEach(v => document.getElementById('s'+v).classList.toggle('active', v===s));
-}
-
-function skip(y) {
-  for(let i=0; i<y*12; i++) tick(true);
-  log(`${y}年が経過しました。`); ui();
-}
-
-function tog(type) {
-  if(type==='name'){ showName=!showName; document.getElementById('tName').classList.toggle('active'); }
-  if(type==='trade'){ showTrade=!showTrade; document.getElementById('tTrade').classList.toggle('active'); }
-}
-
-function bless() { cities.forEach(c => c.pop = Math.floor(c.pop*1.25)); log("✨【神の力】豊穣の祝福で人口増加！"); ui(); }
-function inspire() { tech += 3; sats += 25; log(`💡【神の力】ひらめきにより技術Lv.${tech}へ！`); ui(); }
-function launchSat() { sats += 50; log("🛰️【神の力】人工衛星を50基打ち上げました。"); ui(); }
-
-function tick(silent) {
-  mo++;
-  if (mo > 12) {
-    mo = 1; yr++;
-    cities.forEach(c => c.pop += Math.floor(Math.random()*35));
-    if (Math.random() < 0.35) {
-      tech++; sats += Math.floor(tech*1.5);
-      if(!silent) { let c = cities[Math.floor(Math.random()*cities.length)]; log(`${c.nat}の「${c.name}」で技術革新！(Lv.${tech})`); }
+function rebuildBalls() {
+  activeBalls = [];
+  const mult = boostBall > 0 ? 2 : 1;
+  ballTypes.forEach(bt => {
+    if (bt.lv > 0) {
+      for (let m = 0; m < mult; m++) {
+        const angle = -Math.PI / 4 + (Math.random() - 0.5) * 1.8;
+        activeBalls.push({
+          type: bt,
+          x: canvas.width / 2,
+          y: canvas.height - 25,
+          vx: Math.cos(angle) * bt.speed,
+          vy: Math.sin(angle) * bt.speed,
+          r: bt.r,
+          speed: bt.speed
+        });
+      }
     }
-    if (Math.random() < 0.15 && cities.length < names.length) {
-      let nat = nats[Math.floor(Math.random()*nats.length)], nm = names[cities.length];
-      cities.push({ name: nm, nat: nat.n, col: nat.c, lon: Math.random()*6.28, lat: (Math.random()-0.5)*2, pop: 150 });
-      if(!silent) log(`🏛️ ${nat.n}が新都市「${nm}」を建設。`);
-    }
+  });
+}
+
+function spawnTargets() {
+  targets = [];
+  const baseHp = Math.floor(12 * Math.pow(1.32, stage - 1));
+  for (let i = 0; i < 6; i++) {
+    targets.push({
+      x: 75 + (i % 3) * 115,
+      y: 65 + Math.floor(i / 3) * 90,
+      r: 25,
+      hp: baseHp,
+      color: `hsl(${(stage * 40 + i * 35) % 360}, 70%, 50%)`
+    });
   }
 }
 
-function ui() {
-  document.getElementById('date').textContent = `${yr}年${mo}月`;
-  let era = tech>=40 ? "超越時代 第37期" : tech>=25 ? "恒星間時代 第21期" : tech>=12 ? "太陽系時代 第12期" : tech>=5 ? "AI統合時代 第4期" : "情報時代 第1期";
-  document.getElementById('era').textContent = era;
-  let pop = cities.reduce((a,b)=>a+b.pop, 0);
-  document.getElementById('st').innerHTML = `総人口: ${(pop/100).toFixed(1)}億人<br>人工衛星: ${sats}基 / 技術Lv: ${tech}`;
+// ダメージ＆レーザー連鎖処理
+function damageTarget(t, dmg, triggerLaser = false) {
+  if (!targets.includes(t)) return;
+  const actual = Math.min(t.hp, dmg);
+  t.hp -= actual;
+  const revMult = boostRev > 0 ? 2 : 1;
+  coin += actual * prestigeMult * revMult;
+
+  if (triggerLaser && laserLv > 0) {
+    const laserDmg = dmg * (0.25 * laserLv);
+    targets.forEach(other => {
+      if (other !== t && Math.hypot(other.x - t.x, other.y - t.y) <= 140) {
+        lasers.push({ x1: t.x, y1: t.y, x2: other.x, y2: other.y, life: 6 });
+        damageTarget(other, laserDmg, false);
+      }
+    });
+  }
+
+  if (t.hp <= 0) {
+    targets = targets.filter(item => item !== t);
+    if (targets.length === 0) {
+      stage++;
+      spawnTargets();
+    }
+  }
+}
+
+// タップ攻撃＆ブースターボタン
+canvas.addEventListener('pointerdown', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const tapMult = boostTap > 0 ? 10 : 1;
+  const tapDmg = Math.pow(2, tapLv - 1) * prestigeMult * tapMult;
+  targets.forEach(t => {
+    if (Math.hypot(mx - t.x, my - t.y) <= t.r) {
+      damageTarget(t, tapDmg, false);
+    }
+  });
+});
+
+document.getElementById('btnBoostRev').onclick = () => { if (boostRev <= 0) boostRev = 15; };
+document.getElementById('btnBoostBall').onclick = () => {
+  if (boostBall <= 0) { boostBall = 15; rebuildBalls(); }
+};
+document.getElementById('btnBoostTap').onclick = () => { if (boostTap <= 0) boostTap = 15; };
+// ショップUI生成
+function renderShop() {
+  const container = document.getElementById('shopContainer');
+  let html = '';
+
+  const tapCost = getCost(15, tapLv - 1);
+  html += `
+    <div class="card">
+      <div class="card-info">
+        <div class="card-title">タップ攻撃 Lv.${tapLv}</div>
+        <div>威力: ${formatNum(Math.pow(2, tapLv - 1))}</div>
+      </div>
+      <button onclick="buyTap()" ${coin < tapCost ? 'disabled' : ''}>${formatNum(tapCost)}</button>
+    </div>
+  `;
+
+  const laserCost = getCost(500, laserLv);
+  html += `
+    <div class="card">
+      <div class="card-info">
+        <div class="card-title">レーザー連鎖 Lv.${laserLv}</div>
+        <div>拡散: ${laserLv * 25}%</div>
+      </div>
+      <button onclick="buyLaser()" ${coin < laserCost ? 'disabled' : ''}>${formatNum(laserCost)}</button>
+    </div>
+  `;
+
+  ballTypes.forEach((bt, idx) => {
+    const cost = getCost(bt.baseCost, bt.lv);
+    const dmg = bt.baseDmg * Math.max(1, bt.lv);
+    html += `
+      <div class="card">
+        <div class="card-info">
+          <div class="card-title">${bt.name} ${bt.lv > 0 ? 'Lv.' + bt.lv : '(未開放)'}</div>
+          <div>威力: ${formatNum(dmg)} / 速:${bt.speed}</div>
+        </div>
+        <button onclick="buyBall(${idx})" ${coin < cost ? 'disabled' : ''}>
+          ${bt.lv === 0 ? '開放' : '強化'} ${formatNum(cost)}
+        </button>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+}
+
+window.buyTap = () => {
+  const cost = getCost(15, tapLv - 1);
+  if (coin >= cost) { coin -= cost; tapLv++; saveGame(); }
+};
+window.buyLaser = () => {
+  const cost = getCost(500, laserLv);
+  if (coin >= cost) { coin -= cost; laserLv++; saveGame(); }
+};
+window.buyBall = (idx) => {
+  const bt = ballTypes[idx];
+  const cost = getCost(bt.baseCost, bt.lv);
+  if (coin >= cost) {
+    coin -= cost;
+    const wasZero = bt.lv === 0;
+    bt.lv++;
+    if (wasZero) rebuildBalls();
+    saveGame();
+  }
+};
+
+// プレステージ（転生）処理
+document.getElementById('btnPrestige').onclick = () => {
+  if (stage < 10) return;
+  prestigeMult += (stage - 9) * 0.5;
+  laserLv = Math.max(1, laserLv);
+  coin = 0;
+  stage = 1;
+  tapLv = 1;
+  ballTypes.forEach((bt, i) => bt.lv = i === 0 ? 1 : 0);
+  rebuildBalls();
+  spawnTargets();
+  saveGame();
+};
+
+// 自動セーブ＆オフライン放置収益
+function saveGame() {
+  const data = {
+    coin, stage, prestigeMult, laserLv, tapLv,
+    balls: ballTypes.map(b => b.lv),
+    lastTime: Date.now()
+  };
+  localStorage.setItem('idleBallsSave', JSON.stringify(data));
+}
+
+function loadGame() {
+  const raw = localStorage.getItem('idleBallsSave');
+  if (!raw) return;
+  try {
+    const data = JSON.parse(raw);
+    coin = data.coin || 0;
+    stage = data.stage || 1;
+    prestigeMult = data.prestigeMult || 1.0;
+    laserLv = data.laserLv || 0;
+    tapLv = data.tapLv || 1;
+    if (Array.isArray(data.balls)) {
+      data.balls.forEach((lv, i) => { if (ballTypes[i]) ballTypes[i].lv = lv; });
+    }
+    if (data.lastTime) {
+      const sec = Math.floor((Date.now() - data.lastTime) / 1000);
+      if (sec > 5) {
+        const earned = getTotalDPS() * sec * 0.5;
+        coin += earned;
+        const banner = document.getElementById('offlineBanner');
+        banner.style.display = 'block';
+        banner.textContent = `放置収益 (${sec}秒経過): +${formatNum(earned)} Coin 獲得！`;
+      }
+    }
+  } catch (e) {}
+}
+
+// 1秒ごとのタイマー＆自動保存
+setInterval(() => {
+  if (boostRev > 0) boostRev--;
+  if (boostBall > 0) {
+    boostBall--;
+    if (boostBall === 0) rebuildBalls();
+  }
+  if (boostTap > 0) boostTap--;
+  saveGame();
+}, 1000);
+
+// 物理演算＆状態更新ループ
+function update() {
+  activeBalls.forEach(b => {
+    b.x += b.vx;
+    b.y += b.vy;
+
+    if (b.x - b.r < 0 || b.x + b.r > canvas.width) {
+      b.vx *= -1;
+      b.x = Math.max(b.r, Math.min(canvas.width - b.r, b.x));
+      b.vy += (Math.random() - 0.5) * 0.3;
+    }
+    if (b.y - b.r < 0 || b.y + b.r > canvas.height) {
+      b.vy *= -1;
+      b.y = Math.max(b.r, Math.min(canvas.height - b.r, b.y));
+      b.vx += (Math.random() - 0.5) * 0.3;
+    }
+
+    const mag = Math.hypot(b.vx, b.vy);
+    b.vx = (b.vx / mag) * b.speed;
+    b.vy = (b.vy / mag) * b.speed;
+
+    for (let i = targets.length - 1; i >= 0; i--) {
+      const t = targets[i];
+      const dx = b.x - t.x, dy = b.y - t.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < b.r + t.r) {
+        const nx = dx / dist, ny = dy / dist;
+        const dot = b.vx * nx + b.vy * ny;
+        b.vx -= 2 * dot * nx;
+        b.vy -= 2 * dot * ny;
+        b.x = t.x + nx * (b.r + t.r + 1);
+        b.y = t.y + ny * (b.r + t.r + 1);
+        damageTarget(t, b.type.baseDmg * b.type.lv, true);
+        break;
+      }
+    }
+  });
+
+  lasers.forEach(l => l.life--);
+  lasers = lasers.filter(l => l.life > 0);
+
+  document.getElementById('stage').textContent = stage;
+  document.getElementById('coin').textContent = formatNum(coin);
+  document.getElementById('pMult').textContent = prestigeMult.toFixed(1);
+
+  const bRev = document.getElementById('btnBoostRev');
+  bRev.textContent = boostRev > 0 ? `収益 x2 (${boostRev}s)` : '収益 x2 (15秒)';
+  bRev.classList.toggle('active', boostRev > 0);
+
+  const bBall = document.getElementById('btnBoostBall');
+  bBall.textContent = boostBall > 0 ? `ボール x2 (${boostBall}s)` : 'ボール x2 (15秒)';
+  bBall.classList.toggle('active', boostBall > 0);
+
+  const bTap = document.getElementById('btnBoostTap');
+  bTap.textContent = boostTap > 0 ? `タップ x10 (${boostTap}s)` : 'タップ x10 (15秒)';
+  bTap.classList.toggle('active', boostTap > 0);
+
+  const pBtn = document.getElementById('btnPrestige');
+  pBtn.disabled = stage < 10;
+  pBtn.textContent = stage >= 10
+    ? `Prestige実行！(倍率 +${((stage - 9) * 0.5).toFixed(1)} & レーザー獲得)`
+    : `Prestige（Stage 10以上で解放 / 現在 Stage ${stage}）`;
+
+  renderShop();
+}
+
+// キャンバス描画
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  targets.forEach(t => {
+    ctx.beginPath();
+    ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+    ctx.fillStyle = t.color;
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(formatNum(Math.ceil(t.hp)), t.x, t.y);
+  });
+
+  lasers.forEach(l => {
+    ctx.beginPath();
+    ctx.moveTo(l.x1, l.y1);
+    ctx.lineTo(l.x2, l.y2);
+    ctx.strokeStyle = '#00ffff';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  });
+
+  activeBalls.forEach(b => {
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fillStyle = b.type.color;
+    ctx.fill();
+    if (b.type.ring) {
+      ctx.beginPath();
+      ctx.ellipse(b.x, b.y, b.r + 6, 4, -0.4, 0, Math.PI * 2);
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+  });
 }
 
 function loop() {
-  ctx.clearRect(0, 0, cv.width, cv.height);
-  if (spd > 0 && ++frame % Math.max(2, Math.floor(30/spd)) === 0) { tick(false); ui(); }
-  
-  const cx = cv.width/2, cy = cv.height/2, r = Math.min(cx, cy)*0.68;
-  rot += 0.003 * (spd===0 ? 0.2 : 1);
-
-  ctx.fillStyle = "#fff";
-  for(let i=0; i<35; i++) ctx.fillRect((i*197)%cv.width, (i*313)%cv.height, 1.5, 1.5);
-
-  let g = ctx.createRadialGradient(cx-r*0.3, cy-r*0.3, r*0.1, cx, cy, r*1.15);
-  g.addColorStop(0, "#1d4ed8"); g.addColorStop(0.7, "#0f172a"); g.addColorStop(0.92, "#38bdf8"); g.addColorStop(1, "rgba(56,189,248,0)");
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.28); ctx.fillStyle = g; ctx.fill();
-
-  let proj = cities.map(c => {
-    let a = c.lon + rot, z = Math.cos(a)*Math.cos(c.lat);
-    return { ...c, px: cx + Math.sin(a)*Math.cos(c.lat)*r, py: cy + Math.sin(c.lat)*r, vis: z > 0 };
-  });
-
-  if (showTrade) {
-    ctx.strokeStyle = "rgba(250,204,21,0.35)"; ctx.lineWidth = 1.2;
-    for(let i=0; i<proj.length; i++) for(let j=i+1; j<proj.length; j++) {
-      if(proj[i].vis && proj[j].vis && Math.hypot(proj[i].px-proj[j].px, proj[i].py-proj[j].py) < r*0.9) {
-        ctx.beginPath(); ctx.moveTo(proj[i].px, proj[i].py); ctx.quadraticCurveTo(cx, cy, proj[j].px, proj[j].py); ctx.stroke();
-      }
-    }
-  }
-
-  proj.forEach(c => {
-    if(!c.vis) return;
-    ctx.beginPath(); ctx.arc(c.px, c.py, 15, 0, 6.28); ctx.fillStyle = c.col+"44"; ctx.fill();
-    ctx.beginPath(); ctx.arc(c.px, c.py, 3.5, 0, 6.28); ctx.fillStyle = "#fff"; ctx.fill();
-    if(showName) { ctx.font = "bold 11px sans-serif"; ctx.fillText(c.name, c.px+6, c.py+4); }
-  });
-
-  ctx.fillStyle = "#38bdf8";
-  for(let i=0; i<Math.min(sats, 40); i++) {
-    let sa = rot*(2+(i%3)) + i*0.7, or = r*(1.08+(i%4)*0.04);
-    ctx.fillRect(cx + Math.cos(sa)*or, cy + Math.sin(sa)*or*0.4, 2.5, 2.5);
-  }
+  update();
+  draw();
   requestAnimationFrame(loop);
 }
 
-init(); loop();
+// 初期化実行
+loadGame();
+rebuildBalls();
+spawnTargets();
+loop();
 </script>
 </body>
 </html>
